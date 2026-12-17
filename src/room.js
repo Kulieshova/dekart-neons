@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export const FLOOR_Y = -1.55;
 
@@ -83,11 +84,18 @@ export function createRoom(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   const night = new THREE.Color(0x07060d);
   scene.background = night;
   scene.fog = new THREE.FogExp2(night, 0.045);
+  // Something for glass, brass and gloss paint to reflect. It stays off until a sign is lit.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0;
+  pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
 
@@ -144,12 +152,12 @@ export function createRoom(canvas) {
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.8, 0.85, 0.6);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.42, 0.78);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   // Sharpness steps down if the device cannot keep up (see pace below).
-  let quality = 1.5;
+  let quality = 2;
   function resize() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;

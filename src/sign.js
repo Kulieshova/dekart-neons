@@ -100,7 +100,7 @@ export class NeonSign {
         part,
         color,
         position: new THREE.Vector3(part.x ?? 0, (part.y ?? 0) + 0.1, 0.6),
-        power: (part.power ?? 1) * 10 * gain,
+        power: (part.power ?? 1) * 6.5 * gain,
         level: 0,
       });
     }
@@ -124,7 +124,7 @@ export class NeonSign {
   apply() {
     const sums = new Map();
     for (const l of this.letters) {
-      l.material.emissiveIntensity = l.level * 5.0 * l.gain;
+      l.material.emissiveIntensity = l.level * 3.2 * l.gain;
       // Lit glass shows no grey of its own.
       l.material.color.setScalar(0.4 * (1 - Math.min(1, l.level)) + 0.02);
       const s = sums.get(l.part) || { total: 0, n: 0 };

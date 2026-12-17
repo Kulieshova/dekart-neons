@@ -18,8 +18,85 @@ function rng(seed) {
   };
 }
 
-const mat = (color, roughness = 0.8, metalness = 0, extra = {}) =>
-  new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+// Furnishings are kept dark and muted, so a room reads as shapes lit by its sign rather than as
+// a set of brightly coloured objects.
+const quiet = new THREE.Color();
+const mat = (color, roughness = 0.8, metalness = 0, extra = {}) => {
+  const hsl = quiet.set(color).getHSL({ h: 0, s: 0, l: 0 });
+  const tone = metalness > 0.5 ? color : quiet.setHSL(hsl.h, hsl.s * 0.5, hsl.l * 0.58).getHex();
+  // Nothing real is perfectly smooth: cloth gets soft creases, painted walls a faint unevenness.
+  // Under the sign's raking light that is what separates a sofa from a plastic block.
+  const grain = extra.normalMap || metalness > 0.5 ? null : roughness >= 0.95 ? SURFACE.cloth : roughness >= 0.85 ? SURFACE.plaster : null;
+  const surface = grain ? { normalMap: grain.map, normalScale: new THREE.Vector2(grain.depth, grain.depth) } : {};
+  const material = new THREE.MeshStandardMaterial({ color: tone, roughness, metalness, ...surface, ...extra });
+  material.userData.inMetres = Boolean(grain);
+  return material;
+};
+
+/** A tiling normal map of soft, uneven bumps (a few octaves of smooth noise). */
+function unevenMap(seed, size = 256) {
+  const rand = rng(seed);
+  const height = new Float32Array(size * size);
+  for (const [cells, weight] of [[3, 1], [7, 0.5], [17, 0.2], [41, 0.07]]) {
+    const lattice = Float32Array.from({ length: cells * cells }, () => rand());
+    const at = (x, y) => lattice[(((y % cells) + cells) % cells) * cells + (((x % cells) + cells) % cells)];
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const u = (x / size) * cells;
+        const v = (y / size) * cells;
+        const iu = Math.floor(u);
+        const iv = Math.floor(v);
+        const fu = (u - iu) * (u - iu) * (3 - 2 * (u - iu));
+        const fv = (v - iv) * (v - iv) * (3 - 2 * (v - iv));
+        const top = at(iu, iv) + (at(iu + 1, iv) - at(iu, iv)) * fu;
+        const bottom = at(iu, iv + 1) + (at(iu + 1, iv + 1) - at(iu, iv + 1)) * fu;
+        height[y * size + x] += (top + (bottom - top) * fv) * weight;
+      }
+    }
+  }
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const h = (dx, dy) => height[((y + dy + size) % size) * size + ((x + dx + size) % size)];
+      const n = new THREE.Vector3((h(-1, 0) - h(1, 0)) * 5, (h(0, -1) - h(0, 1)) * 5, 1).normalize();
+      const i = (y * size + x) * 4;
+      data[i] = (n.x * 0.5 + 0.5) * 255;
+      data[i + 1] = (n.y * 0.5 + 0.5) * 255;
+      data[i + 2] = (n.z * 0.5 + 0.5) * 255;
+      data[i + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+// Each map repeats over a real size: cloth creases over 1.3 m, plaster wanders over 3 m.
+const SURFACE = (() => {
+  const cloth = unevenMap(3);
+  cloth.repeat.set(1 / 1.3, 1 / 1.3);
+  const plaster = unevenMap(11);
+  plaster.repeat.set(1 / 3, 1 / 3);
+  return { cloth: { map: cloth, depth: 0.24 }, plaster: { map: plaster, depth: 0.13 } };
+})();
+
+/** Rewrite a geometry's texture coordinates as metres across each face, so surface maps keep one scale. */
+function inMetres(geometry, w, h, d) {
+  const uv = geometry.attributes.uv;
+  const normal = geometry.attributes.normal;
+  for (let i = 0; i < uv.count; i++) {
+    const nx = Math.abs(normal.getX(i));
+    const ny = Math.abs(normal.getY(i));
+    const nz = Math.abs(normal.getZ(i));
+    const [across, up] = d === undefined || (nz >= nx && nz >= ny) ? [w, h] : nx >= ny ? [d, h] : [w, d];
+    uv.setXY(i, uv.getX(i) * across, uv.getY(i) * up);
+  }
+  return geometry;
+}
 
 const M = {
   brass: () => mat(0xb08a4a, 0.28, 0.95),
@@ -36,16 +113,20 @@ function glow(set, color, base) {
 
 function add(group, geometry, material, x, y, z, rot) {
   const mesh = new THREE.Mesh(geometry, material);
+  // Everything solid throws and catches the shadow of its room's sign; lamps and flames do not.
+  mesh.castShadow = mesh.receiveShadow = !(material.emissiveIntensity === 0 && material.emissive?.getHex() > 0);
   mesh.position.set(x, y, z);
   if (rot) mesh.rotation.set(rot[0] ?? 0, rot[1] ?? 0, rot[2] ?? 0);
   group.add(mesh);
   return mesh;
 }
 
-const box = (w, h, d, r = 0.03) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+const box = (w, h, d, r = 0.03) => inMetres(new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), w, h, d);
 
 function backWall(group, material) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, WALL_H), material);
+  if (material.userData.inMetres) inMetres(wall.geometry, ROOM_W, WALL_H);
+  wall.receiveShadow = true;
   wall.position.set(0, FLOOR_Y + WALL_H / 2, 0.02);
   group.add(wall);
   return wall;
@@ -62,6 +143,8 @@ function sideWalls(group, material, set, color, { left = true, right = true, dep
     if ((side < 0 && !left) || (side > 0 && !right)) continue;
     const x = side * (ROOM_W / 2);
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(depth, WALL_H), material);
+    if (material.userData.inMetres) inMetres(wall.geometry, depth, WALL_H);
+    wall.receiveShadow = true;
     wall.position.set(x, FLOOR_Y + WALL_H / 2, depth / 2);
     wall.rotation.y = -side * (Math.PI / 2);
     group.add(wall);
