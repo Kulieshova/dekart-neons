@@ -6,44 +6,59 @@
     <title>Dekart Neons | Custom neon signs</title>
     <meta name="description" content="Custom neon signs for shopfronts, bars, weddings and homes, made to your design." />
     <meta name="theme-color" content="#07060d" />
+    <link rel="alternate" hreflang="en" href="/" vite-ignore />
+    <link rel="alternate" hreflang="pl" href="/pl/" vite-ignore />
+    <link rel="alternate" hreflang="uk" href="/uk/" vite-ignore />
+    <script>
+      // Text is visible by default; this flag lets the page hide each chapter's words until its room arrives.
+      document.documentElement.classList.add('js');
+      // First visit with a Polish or Ukrainian browser goes to that page. A language picked by hand is remembered and wins.
+      try {
+        var code = localStorage.getItem('lang') || (navigator.language || '').slice(0, 2).toLowerCase();
+        if ((code === 'pl' || code === 'uk') && location.pathname === '/' && !/[?&]lang=/.test(location.search)) {
+          location.replace('/' + code + '/' + location.hash);
+        }
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500&family=Hanken+Grotesk:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500&family=Hanken+Grotesk:wght@400;500;600&family=Manrope:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <script>
-      // Text is visible by default; this flag lets the page hide each chapter's words until its room arrives.
-      document.documentElement.classList.add('js');
-    </script>
-    <a class="skip" href="#design">Skip to the sign designer</a>
+    <a class="skip" href="#design" data-i18n="skip">Skip to the sign designer</a>
     <canvas id="room" aria-hidden="true"></canvas>
 
     <header class="bar">
       <a class="brand" href="#top">Dekart Neons</a>
       <nav class="bar-actions" aria-label="Main">
+        <div class="langs" role="group" aria-label="Language">
+          <a href="/" hreflang="en" lang="en" aria-label="English" aria-current="true">EN</a>
+          <a href="/pl/" hreflang="pl" lang="pl" aria-label="Polski">PL</a>
+          <a href="/uk/" hreflang="uk" lang="uk" aria-label="Українська">UA</a>
+        </div>
         <button class="lights" type="button" role="switch" aria-checked="false" data-switch>
           <span class="lights-track" aria-hidden="true"><span class="lights-knob"></span></span>
-          <span>Lights</span>
+          <span data-i18n="lights">Lights</span>
         </button>
-        <a class="button" href="#design">Design your sign</a>
+        <a class="button" href="#design" data-i18n="cta">Design your sign</a>
       </nav>
     </header>
 
     <main id="top">
       <section class="chapter chapter-hero" data-station="0">
         <div class="panel">
-          <h1><span class="line"><span>Say it</span></span> <span class="line"><span>in light.</span></span></h1>
-          <p class="lede">
+          <h1><span class="line"><span data-i18n="heroA">Say it</span></span> <span class="line"><span data-i18n="heroB">in light.</span></span></h1>
+          <p class="lede" data-i18n="lede">
             Custom neon signs for shopfronts, bars, weddings and homes, made to your design.
           </p>
           <button class="rocker" type="button" role="switch" aria-checked="false" data-switch>
             <span class="rocker-plate" aria-hidden="true"><span class="rocker-key"></span></span>
             <span class="rocker-label">
-              <span class="when-off">Switch it on</span>
-              <span class="when-on">Switch it off</span>
+              <span class="when-off" data-i18n="switchOn">Switch it on</span>
+              <span class="when-on" data-i18n="switchOff">Switch it off</span>
             </span>
           </button>
         </div>
@@ -51,68 +66,68 @@
 
       <section class="chapter" data-station="1">
         <div class="panel">
-          <h2><span class="line"><span>For the</span></span> <span class="line"><span>business</span></span></h2>
-          <p>Bars, cafés, salons, shopfronts. Your name where the whole street can read it.</p>
+          <h2><span class="line"><span data-i18n="bizA">For the</span></span> <span class="line"><span data-i18n="bizB">business</span></span></h2>
+          <p data-i18n="bizText">Bars, cafés, salons, shopfronts. Your name where the whole street can read it.</p>
         </div>
       </section>
 
       <section class="chapter" data-station="2">
         <div class="panel">
-          <h2><span class="line"><span>For the</span></span> <span class="line"><span>big day</span></span></h2>
-          <p>Names, a date, a few words. The backdrop that ends up in every photo.</p>
+          <h2><span class="line"><span data-i18n="dayA">For the</span></span> <span class="line"><span data-i18n="dayB">big day</span></span></h2>
+          <p data-i18n="dayText">Names, a date, a few words. The backdrop that ends up in every photo.</p>
         </div>
       </section>
 
       <section class="chapter" data-station="3">
         <div class="panel">
-          <h2><span class="line"><span>For</span></span> <span class="line"><span>their room</span></span></h2>
-          <p>A name or a favourite word. The night light they will want to switch on.</p>
+          <h2><span class="line"><span data-i18n="kidsA">For</span></span> <span class="line"><span data-i18n="kidsB">their room</span></span></h2>
+          <p data-i18n="kidsText">A name or a favourite word. The night light they will want to switch on.</p>
         </div>
       </section>
 
       <section class="chapter" data-station="4">
         <div class="panel">
-          <h2><span class="line"><span>For</span></span> <span class="line"><span>home</span></span></h2>
-          <p>The line you always say, glowing over the sofa, the desk or the bar cart.</p>
+          <h2><span class="line"><span data-i18n="homeA">For</span></span> <span class="line"><span data-i18n="homeB">home</span></span></h2>
+          <p data-i18n="homeText">The line you always say, glowing over the sofa, the desk or the bar cart.</p>
         </div>
       </section>
 
       <section class="chapter chapter-design" id="design" data-station="5">
         <div class="panel">
-          <h2><span class="line"><span>Now</span></span> <span class="line"><span>yours</span></span></h2>
+          <h2><span class="line"><span data-i18n="designA">Now</span></span> <span class="line"><span data-i18n="designB">yours</span></span></h2>
           <form id="designer" class="designer" data-lenis-prevent novalidate>
             <fieldset class="step" data-step="design">
             <label class="field">
-              <span>What should it say?</span>
+              <span data-i18n="fieldText">What should it say?</span>
               <input name="text" type="text" maxlength="22" value="Your words" autocomplete="off" />
             </label>
 
             <fieldset class="field">
-              <legend>Lettering</legend>
+              <legend data-i18n="fieldFont">Lettering</legend>
               <div class="choices">
-                <label><input type="radio" name="font" value="allure" checked /><span>Script</span></label>
-                <label><input type="radio" name="font" value="felix" /><span>Hand</span></label>
-                <label><input type="radio" name="font" value="readability" /><span>Clean</span></label>
-                <label><input type="radio" name="font" value="osmotron" /><span>Wide</span></label>
+                <label><input type="radio" name="font" value="allure" checked /><span data-i18n="fontScript">Script</span></label>
+                <label><input type="radio" name="font" value="felix" /><span data-i18n="fontHand">Hand</span></label>
+                <label><input type="radio" name="font" value="readability" /><span data-i18n="fontClean">Clean</span></label>
+                <label><input type="radio" name="font" value="osmotron" /><span data-i18n="fontWide">Wide</span></label>
               </div>
             </fieldset>
 
             <fieldset class="field">
-              <legend>Tube colour</legend>
+              <legend data-i18n="fieldColor">Tube colour</legend>
               <div class="swatches">
-                <label><input type="radio" name="color" value="#ff2a8a" checked /><span style="--c: #ff2a8a">Pink</span></label>
-                <label><input type="radio" name="color" value="#ff3d24" /><span style="--c: #ff3d24">Red</span></label>
-                <label><input type="radio" name="color" value="#ffab1a" /><span style="--c: #ffab1a">Amber</span></label>
-                <label><input type="radio" name="color" value="#9dff3a" /><span style="--c: #9dff3a">Lime</span></label>
-                <label><input type="radio" name="color" value="#12e2ff" /><span style="--c: #12e2ff">Cyan</span></label>
-                <label><input type="radio" name="color" value="#3f9bff" /><span style="--c: #3f9bff">Blue</span></label>
-                <label><input type="radio" name="color" value="#9a63ff" /><span style="--c: #9a63ff">Violet</span></label>
-                <label><input type="radio" name="color" value="#ffd2b0" /><span style="--c: #ffd2b0">Warm white</span></label>
+                <label><input type="radio" name="color" value="#ff2a8a" checked /><span style="--c: #ff2a8a" data-i18n="colorPink">Pink</span></label>
+                <label><input type="radio" name="color" value="#ff3d24" /><span style="--c: #ff3d24" data-i18n="colorRed">Red</span></label>
+                <label><input type="radio" name="color" value="#ffab1a" /><span style="--c: #ffab1a" data-i18n="colorAmber">Amber</span></label>
+                <label><input type="radio" name="color" value="#9dff3a" /><span style="--c: #9dff3a" data-i18n="colorLime">Lime</span></label>
+                <label><input type="radio" name="color" value="#12e2ff" /><span style="--c: #12e2ff" data-i18n="colorCyan">Cyan</span></label>
+                <label><input type="radio" name="color" value="#3f9bff" /><span style="--c: #3f9bff" data-i18n="colorBlue">Blue</span></label>
+                <label><input type="radio" name="color" value="#9a63ff" /><span style="--c: #9a63ff" data-i18n="colorViolet">Violet</span></label>
+                <label><input type="radio" name="color" value="#ffd2b0" /><span style="--c: #ffd2b0" data-i18n="colorWarm">Warm white</span></label>
               </div>
             </fieldset>
 
             <fieldset class="field">
-              <legend>Width</legend>
+              <legend data-i18n="fieldWidth">Width</legend>
               <div class="choices">
                 <label><input type="radio" name="width" value="60" /><span>60 cm</span></label>
                 <label><input type="radio" name="width" value="90" /><span>90 cm</span></label>
@@ -123,59 +138,59 @@
             </fieldset>
 
             <fieldset class="field">
-              <legend>See it in</legend>
+              <legend data-i18n="fieldPlace">See it in</legend>
               <div class="choices">
-                <label><input type="radio" name="place" value="showroom" checked /><span>Showroom</span></label>
-                <label><input type="radio" name="place" value="bar" /><span>Bar</span></label>
-                <label><input type="radio" name="place" value="wedding" /><span>Wedding</span></label>
-                <label><input type="radio" name="place" value="kids" /><span>Kid's room</span></label>
-                <label><input type="radio" name="place" value="home" /><span>Living room</span></label>
+                <label><input type="radio" name="place" value="showroom" checked /><span data-i18n="placeShowroom">Showroom</span></label>
+                <label><input type="radio" name="place" value="bar" /><span data-i18n="placeBar">Bar</span></label>
+                <label><input type="radio" name="place" value="wedding" /><span data-i18n="placeWedding">Wedding</span></label>
+                <label><input type="radio" name="place" value="kids" /><span data-i18n="placeKids">Kid's room</span></label>
+                <label><input type="radio" name="place" value="home" /><span data-i18n="placeHome">Living room</span></label>
               </div>
             </fieldset>
 
-            <button class="button button-solid" type="submit">Request a quote</button>
+            <button class="button button-solid" type="submit" data-i18n="quote">Request a quote</button>
             </fieldset>
 
             <fieldset class="step" data-step="details" hidden disabled>
-              <button class="back" type="button" data-back>Back to the design</button>
+              <button class="back" type="button" data-back data-i18n="back">Back to the design</button>
               <p class="summary" id="order-summary"></p>
 
               <label class="field">
-                <span>Your name</span>
+                <span data-i18n="fieldName">Your name</span>
                 <input name="name" type="text" autocomplete="name" required />
               </label>
               <label class="field">
-                <span>Email</span>
+                <span data-i18n="fieldEmail">Email</span>
                 <input name="email" type="email" autocomplete="email" inputmode="email" required />
               </label>
               <label class="field">
-                <span>Phone, if you prefer a call</span>
+                <span data-i18n="fieldPhone">Phone, if you prefer a call</span>
                 <input name="phone" type="tel" autocomplete="tel" inputmode="tel" />
               </label>
               <fieldset class="field">
-                <legend>Where will it hang?</legend>
+                <legend data-i18n="fieldLocation">Where will it hang?</legend>
                 <div class="choices">
-                  <label><input type="radio" name="location" value="Indoors" checked /><span>Indoors</span></label>
-                  <label><input type="radio" name="location" value="Outdoors" /><span>Outdoors</span></label>
+                  <label><input type="radio" name="location" value="Indoors" checked /><span data-i18n="indoors">Indoors</span></label>
+                  <label><input type="radio" name="location" value="Outdoors" /><span data-i18n="outdoors">Outdoors</span></label>
                 </div>
               </fieldset>
               <label class="field">
-                <span>Anything else we should know?</span>
+                <span data-i18n="fieldNotes">Anything else we should know?</span>
                 <textarea name="notes" rows="3"></textarea>
               </label>
               <label class="field">
-                <span>A logo or sketch, if you have one</span>
+                <span data-i18n="fieldFile">A logo or sketch, if you have one</span>
                 <input name="file" type="file" accept="image/*,.pdf,.svg,.ai,.eps" />
               </label>
 
               <p class="status" id="order-status" role="status"></p>
-              <button class="button button-solid" type="submit">Send request</button>
+              <button class="button button-solid" type="submit" data-i18n="send">Send request</button>
             </fieldset>
 
             <div class="step sent" data-step="sent" hidden>
-              <h3 tabindex="-1">Request sent</h3>
+              <h3 tabindex="-1" data-i18n="sentTitle">Request sent</h3>
               <p id="order-sent"></p>
-              <button class="button" type="button" data-back>Design another sign</button>
+              <button class="button" type="button" data-back data-i18n="again">Design another sign</button>
             </div>
           </form>
         </div>
@@ -184,8 +199,8 @@
       <div class="after">
         <section class="how" id="how">
           <div class="how-intro">
-            <h2>From your words to your wall</h2>
-            <p>Four steps, and you see the drawing before anything is made.</p>
+            <h2 data-i18n="howTitle">From your words to your wall</h2>
+            <p data-i18n="howText">Four steps, and you see the drawing before anything is made.</p>
           </div>
           <div class="how-steps">
             <svg class="rail" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -203,37 +218,37 @@
             <ol>
               <li style="--c: #ff2a8a">
                 <span class="num" aria-hidden="true">1</span>
-                <h3>Tell us what it should say</h3>
-                <p>Type your words in the designer, or send a logo or a sketch.</p>
+                <h3 data-i18n="step1">Tell us what it should say</h3>
+                <p data-i18n="step1Text">Type your words in the designer, or send a logo or a sketch.</p>
               </li>
               <li style="--c: #ffab1a">
                 <span class="num" aria-hidden="true">2</span>
-                <h3>We draw it up</h3>
-                <p>You get a drawing with sizes and colours to approve.</p>
+                <h3 data-i18n="step2">We draw it up</h3>
+                <p data-i18n="step2Text">You get a drawing with sizes and colours to approve.</p>
               </li>
               <li style="--c: #12e2ff">
                 <span class="num" aria-hidden="true">3</span>
-                <h3>We make it</h3>
-                <p>Your sign is built to the drawing you approved.</p>
+                <h3 data-i18n="step3">We make it</h3>
+                <p data-i18n="step3Text">Your sign is built to the drawing you approved.</p>
               </li>
               <li style="--c: #9a63ff">
                 <span class="num" aria-hidden="true">4</span>
-                <h3>It arrives ready to switch on</h3>
-                <p>Delivered to you, with what you need to hang it.</p>
+                <h3 data-i18n="step4">It arrives ready to switch on</h3>
+                <p data-i18n="step4Text">Delivered to you, with what you need to hang it.</p>
               </li>
             </ol>
           </div>
         </section>
 
         <section class="work" id="work">
-          <h2>Recent work</h2>
+          <h2 data-i18n="workTitle">Recent work</h2>
           <ul class="work-grid">
-            <li class="tall"><img src="/work/placeholder-1.jpg" alt="" width="960" height="1200" loading="lazy" /><span class="tag">Placeholder</span></li>
-            <li><img src="/work/placeholder-2.jpg" alt="" width="1200" height="900" loading="lazy" /><span class="tag">Placeholder</span></li>
-            <li><img src="/work/placeholder-3.jpg" alt="" width="1200" height="900" loading="lazy" /><span class="tag">Placeholder</span></li>
-            <li><img src="/work/placeholder-4.jpg" alt="" width="1200" height="900" loading="lazy" /><span class="tag">Placeholder</span></li>
-            <li><img src="/work/placeholder-5.jpg" alt="" width="1200" height="900" loading="lazy" /><span class="tag">Placeholder</span></li>
-            <li class="tall"><img src="/work/placeholder-6.jpg" alt="" width="960" height="1200" loading="lazy" /><span class="tag">Placeholder</span></li>
+            <li class="tall"><img src="/work/placeholder-1.jpg" alt="" width="960" height="1200" loading="lazy" /><span class="tag" data-i18n="placeholder">Placeholder</span></li>
+            <li><img src="/work/placeholder-2.jpg" alt="" width="1200" height="900" loading="lazy" /><span class="tag" data-i18n="placeholder">Placeholder</span></li>
+            <li><img src="/work/placeholder-3.jpg" alt="" width="1200" height="900" loading="lazy" /><span class="tag" data-i18n="placeholder">Placeholder</span></li>
+            <li><img src="/work/placeholder-4.jpg" alt="" width="1200" height="900" loading="lazy" /><span class="tag" data-i18n="placeholder">Placeholder</span></li>
+            <li><img src="/work/placeholder-5.jpg" alt="" width="1200" height="900" loading="lazy" /><span class="tag" data-i18n="placeholder">Placeholder</span></li>
+            <li class="tall"><img src="/work/placeholder-6.jpg" alt="" width="960" height="1200" loading="lazy" /><span class="tag" data-i18n="placeholder">Placeholder</span></li>
           </ul>
         </section>
 
@@ -244,15 +259,15 @@
       <p class="foot-mark" aria-hidden="true">Dekart Neons</p>
       <div class="foot-row">
         <div>
-          <h2>Ready when you are</h2>
-          <a class="button button-solid" href="#design">Design your sign</a>
+          <h2 data-i18n="footTitle">Ready when you are</h2>
+          <a class="button button-solid" href="#design" data-i18n="cta">Design your sign</a>
         </div>
         <ul class="foot-contact" id="foot-contact"></ul>
         <button class="rocker" type="button" role="switch" aria-checked="false" data-switch>
           <span class="rocker-plate" aria-hidden="true"><span class="rocker-key"></span></span>
           <span class="rocker-label">
-            <span class="when-off">Switch the lights on</span>
-            <span class="when-on">Lights off on your way out</span>
+            <span class="when-off" data-i18n="footOn">Switch the lights on</span>
+            <span class="when-on" data-i18n="footOff">Lights off on your way out</span>
           </span>
         </button>
       </div>

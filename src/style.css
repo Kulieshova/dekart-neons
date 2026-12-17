@@ -10,6 +10,12 @@
   --pad: clamp(1.25rem, 4vw, 3.5rem);
 }
 
+/* Bodoni Moda and Hanken Grotesk have no Cyrillic, so Ukrainian gets a matching pair that does. */
+html:lang(uk) {
+  --display: 'Playfair Display', 'Bodoni Moda', 'Didot', serif;
+  --text: 'Manrope', 'Hanken Grotesk', system-ui, sans-serif;
+}
+
 ::selection {
   background: var(--pink);
   color: #fff;
@@ -95,6 +101,7 @@ a {
   font-size: 1.45rem;
   letter-spacing: -0.01em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .bar-actions {
@@ -129,6 +136,33 @@ a {
 }
 .button-solid:hover {
   background: #fff;
+}
+
+.langs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.langs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 2rem;
+  padding: 0 0.3rem;
+  color: var(--dim);
+  font: 500 0.85rem var(--text);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+.langs a:hover {
+  color: var(--chalk);
+}
+.langs a[aria-current] {
+  color: var(--chalk);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
 }
 
 .lights {
@@ -696,6 +730,8 @@ html:not(.js) .panel::before {
 }
 .num {
   font: italic 400 clamp(4.5rem, 9vw, 7.5rem) / 0.9 var(--display);
+  /* Figures that stand on the line; the Ukrainian face would otherwise hang them below it. */
+  font-variant-numeric: lining-nums;
   color: transparent;
   -webkit-text-stroke: 1.5px rgba(244, 239, 233, 0.28);
   transition: -webkit-text-stroke-color 0.3s, text-shadow 0.5s;
@@ -834,7 +870,7 @@ html:not(.js) .panel::before {
 /* The card never grows past the screen: a long step scrolls inside it and keeps its button in reach. */
 .designer {
   gap: 0.85rem;
-  max-height: calc(100svh - 11.5rem);
+  max-height: calc(100svh - 15rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-bottom: 0;
@@ -907,6 +943,22 @@ html:not(.js) .panel::before {
 @media (max-width: 700px) {
   .bar .button {
     display: none;
+  }
+  /* Three languages and the switch share a narrow bar: the name shrinks a little and the
+     switch keeps its label for screen readers only. */
+  .brand {
+    font-size: 1.25rem;
+  }
+  .bar-actions {
+    gap: 0.5rem;
+  }
+  .lights > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   /* The shadow behind the words must not reach past the screen edge and make the page scroll sideways. */
   .panel::before {

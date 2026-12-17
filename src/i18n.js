@@ -1,0 +1,333 @@
+// English is written straight into index.html. This file holds the Polish and Ukrainian for every
+// marked element (data-i18n="key"), the strings the script itself writes in each language, and the
+// helpers that apply them: in the browser on /pl/ and /uk/, and at build time to write a
+// ready-translated page for each.
+
+/** Polish for elements in index.html, by their data-i18n key. */
+const PL = {
+  skip: 'Przejdź do projektowania neonu',
+  lights: 'Światło',
+  cta: 'Zaprojektuj swój neon',
+
+  heroA: 'Powiedz to',
+  heroB: 'światłem.',
+  lede: 'Neony na zamówienie do witryn, barów, na wesela i do domu, wykonane według Twojego projektu.',
+  switchOn: 'Włącz neon',
+  switchOff: 'Wyłącz neon',
+
+  bizA: 'Dla',
+  bizB: 'firmy',
+  bizText: 'Bary, kawiarnie, salony, witryny sklepowe. Twoja nazwa widoczna z całej ulicy.',
+  dayA: 'Na ten',
+  dayB: 'wielki dzień',
+  dayText: 'Imiona, data, kilka słów. Tło, które trafi na każde zdjęcie.',
+  kidsA: 'Do pokoju',
+  kidsB: 'dziecka',
+  kidsText: 'Imię albo ulubione słowo. Lampka nocna, którą chce się włączać.',
+  homeA: 'Do',
+  homeB: 'domu',
+  homeText: 'Twoje ulubione powiedzenie, świecące nad kanapą, biurkiem albo barkiem.',
+
+  designA: 'Teraz',
+  designB: 'Twój',
+  fieldText: 'Jaki ma być napis?',
+  fieldFont: 'Krój liter',
+  fontScript: 'Ozdobny',
+  fontHand: 'Odręczny',
+  fontClean: 'Prosty',
+  fontWide: 'Szeroki',
+  fieldColor: 'Kolor neonu',
+  colorPink: 'Różowy',
+  colorRed: 'Czerwony',
+  colorAmber: 'Bursztynowy',
+  colorLime: 'Limonkowy',
+  colorCyan: 'Turkusowy',
+  colorBlue: 'Niebieski',
+  colorViolet: 'Fioletowy',
+  colorWarm: 'Ciepła biel',
+  fieldWidth: 'Szerokość',
+  fieldPlace: 'Zobacz neon',
+  placeShowroom: 'w showroomie',
+  placeBar: 'w barze',
+  placeWedding: 'na weselu',
+  placeKids: 'w pokoju dziecka',
+  placeHome: 'w salonie',
+  quote: 'Poproś o wycenę',
+
+  back: 'Wróć do projektu',
+  fieldName: 'Imię i nazwisko',
+  fieldEmail: 'E-mail',
+  fieldPhone: 'Telefon, jeśli wolisz rozmowę',
+  fieldLocation: 'Gdzie będzie wisiał?',
+  indoors: 'Wewnątrz',
+  outdoors: 'Na zewnątrz',
+  fieldNotes: 'Coś jeszcze powinniśmy wiedzieć?',
+  fieldFile: 'Logo lub szkic, jeśli masz',
+  send: 'Wyślij zapytanie',
+  sentTitle: 'Zapytanie wysłane',
+  again: 'Zaprojektuj kolejny neon',
+
+  howTitle: 'Od Twoich słów do Twojej ściany',
+  howText: 'Cztery kroki, a rysunek widzisz, zanim cokolwiek powstanie.',
+  step1: 'Powiedz nam, jaki ma być napis',
+  step1Text: 'Wpisz słowa w kreatorze albo wyślij logo lub szkic.',
+  step2: 'Przygotowujemy rysunek',
+  step2Text: 'Dostajesz rysunek z wymiarami i kolorami do akceptacji.',
+  step3: 'Wykonujemy neon',
+  step3Text: 'Neon powstaje według rysunku, który zaakceptujesz.',
+  step4: 'Przyjeżdża gotowy do włączenia',
+  step4Text: 'Dostarczamy go razem z tym, czego potrzeba do zawieszenia.',
+
+  workTitle: 'Ostatnie realizacje',
+  placeholder: 'Zdjęcie tymczasowe',
+
+  footTitle: 'Gotowi, kiedy tylko zechcesz',
+  footOn: 'Włącz światło',
+  footOff: 'Zgaś światło, wychodząc',
+};
+
+/** Ukrainian, same keys. */
+const UK = {
+  skip: 'Перейти до конструктора неону',
+  lights: 'Світло',
+  cta: 'Створіть свій неон',
+
+  heroA: 'Скажіть це',
+  heroB: 'світлом.',
+  lede: 'Неонові вивіски на замовлення для вітрин, барів, весіль і дому, за вашим дизайном.',
+  switchOn: 'Увімкнути неон',
+  switchOff: 'Вимкнути неон',
+
+  bizA: 'Для',
+  bizB: 'бізнесу',
+  bizText: 'Бари, кав’ярні, салони, вітрини. Ваша назва, яку видно з усієї вулиці.',
+  dayA: 'Для вашого',
+  dayB: 'свята',
+  dayText: 'Імена, дата, кілька слів. Фон, який буде на кожному фото.',
+  kidsA: 'Для дитячої',
+  kidsB: 'кімнати',
+  kidsText: 'Ім’я або улюблене слово. Нічник, який хочеться вмикати.',
+  homeA: 'Для',
+  homeB: 'дому',
+  homeText: 'Ваша улюблена фраза, що світиться над диваном, столом чи баром.',
+
+  designA: 'Тепер',
+  designB: 'ваш',
+  fieldText: 'Що має бути написано?',
+  fieldFont: 'Шрифт',
+  fontScript: 'Декоративний',
+  fontHand: 'Рукописний',
+  fontClean: 'Простий',
+  fontWide: 'Широкий',
+  fieldColor: 'Колір неону',
+  colorPink: 'Рожевий',
+  colorRed: 'Червоний',
+  colorAmber: 'Бурштиновий',
+  colorLime: 'Лаймовий',
+  colorCyan: 'Бірюзовий',
+  colorBlue: 'Синій',
+  colorViolet: 'Фіолетовий',
+  colorWarm: 'Теплий білий',
+  fieldWidth: 'Ширина',
+  fieldPlace: 'Подивитися неон',
+  placeShowroom: 'у шоурумі',
+  placeBar: 'у барі',
+  placeWedding: 'на весіллі',
+  placeKids: 'у дитячій кімнаті',
+  placeHome: 'у вітальні',
+  quote: 'Запитати ціну',
+
+  back: 'Назад до дизайну',
+  fieldName: 'Ваше ім’я',
+  fieldEmail: 'Електронна пошта',
+  fieldPhone: 'Телефон, якщо зручніше подзвонити',
+  fieldLocation: 'Де він висітиме?',
+  indoors: 'У приміщенні',
+  outdoors: 'Надворі',
+  fieldNotes: 'Що ще нам варто знати?',
+  fieldFile: 'Логотип або ескіз, якщо є',
+  send: 'Надіслати запит',
+  sentTitle: 'Запит надіслано',
+  again: 'Створити ще один неон',
+
+  howTitle: 'Від ваших слів до вашої стіни',
+  howText: 'Чотири кроки, і ви бачите ескіз до початку роботи.',
+  step1: 'Розкажіть, що має бути написано',
+  step1Text: 'Введіть слова в конструкторі або надішліть логотип чи ескіз.',
+  step2: 'Ми готуємо ескіз',
+  step2Text: 'Ви отримуєте ескіз із розмірами й кольорами на погодження.',
+  step3: 'Ми виготовляємо неон',
+  step3Text: 'Неон роблять за ескізом, який ви погодили.',
+  step4: 'Він приїжджає готовим до вмикання',
+  step4Text: 'Доставляємо разом з усім потрібним для монтажу.',
+
+  workTitle: 'Останні роботи',
+  placeholder: 'Тимчасове фото',
+
+  footTitle: 'Готові, коли готові ви',
+  footOn: 'Увімкнути світло',
+  footOff: 'Виходячи, вимкніть світло',
+};
+
+/** Element text by language. English lives in index.html itself. */
+export const TEXT = { pl: PL, uk: UK };
+
+/** The languages, in the order the switcher shows them. `short` is what the switcher prints. */
+export const LANGS = {
+  en: { path: '/', short: 'EN', name: 'English' },
+  pl: { path: '/pl/', short: 'PL', name: 'Polski' },
+  uk: { path: '/uk/', short: 'UA', name: 'Українська' },
+};
+
+/** Parts of the page head and form that are attributes or values, not element text. */
+export const PAGE = {
+  en: {
+    title: 'Dekart Neons | Custom neon signs',
+    description: 'Custom neon signs for shopfronts, bars, weddings and homes, made to your design.',
+    words: 'Your words',
+  },
+  pl: {
+    title: 'Dekart Neons | Neony na zamówienie',
+    description: 'Neony na zamówienie do witryn, barów, na wesela i do domu, wykonane według Twojego projektu.',
+    words: 'Twój napis',
+  },
+  uk: {
+    title: 'Dekart Neons | Неон на замовлення',
+    description: 'Неонові вивіски на замовлення для вітрин, барів, весіль і дому, за вашим дизайном.',
+    words: 'Ваш напис',
+  },
+};
+
+/** Strings the script writes. `{name}` marks a value filled in at the time. */
+const SCRIPT = {
+  en: {
+    size: 'About {w} × {h} cm ({wi} × {hi} in)',
+    summary: '“{words}” in {font} lettering, {color}, {w} cm wide. Shown in: {place}.',
+    needName: 'Add your name so we know who to reply to.',
+    needEmail: 'Add an email address we can reply to.',
+    badEmail: 'That email address looks incomplete.',
+    sending: 'Sending your request…',
+    sentTitle: 'Request sent',
+    sentText: 'We will reply to {email} with a drawing and a price.',
+    failed: 'The request did not send. Check your connection and try again.',
+    failedEmail: 'The request did not send. Check your connection and try again, or email {email}.',
+    mailTitle: 'One more step',
+    mailText: 'Your email app has opened with the request filled in. Attach your logo there if you have one, and press send.',
+    mailSubject: 'Neon sign quote request',
+    mailSign: 'Sign',
+    mailHangs: 'Hangs',
+    mailName: 'Name',
+    mailEmail: 'Email',
+    mailPhone: 'Phone',
+    mailNotes: 'Notes',
+    unconnected: 'This form is not connected yet. Add the shop email or a form address to SHOP at the top of src/main.js.',
+    contactSoon: 'Contact details to come',
+  },
+  pl: {
+    size: 'Około {w} × {h} cm',
+    summary: '„{words}”: krój {font}, kolor {color}, szerokość {w} cm. Podgląd: {place}.',
+    needName: 'Podaj imię, żebyśmy wiedzieli, komu odpowiedzieć.',
+    needEmail: 'Podaj adres e-mail, na który mamy odpowiedzieć.',
+    badEmail: 'Ten adres e-mail wygląda na niepełny.',
+    sending: 'Wysyłamy Twoje zapytanie…',
+    sentTitle: 'Zapytanie wysłane',
+    sentText: 'Odpowiemy na adres {email} z rysunkiem i ceną.',
+    failed: 'Nie udało się wysłać zapytania. Sprawdź połączenie i spróbuj ponownie.',
+    failedEmail: 'Nie udało się wysłać zapytania. Sprawdź połączenie i spróbuj ponownie albo napisz na {email}.',
+    mailTitle: 'Jeszcze jeden krok',
+    mailText: 'Otworzyła się Twoja aplikacja pocztowa z gotowym zapytaniem. Dołącz tam logo, jeśli je masz, i wyślij wiadomość.',
+    mailSubject: 'Zapytanie o wycenę neonu',
+    mailSign: 'Neon',
+    mailHangs: 'Miejsce',
+    mailName: 'Imię i nazwisko',
+    mailEmail: 'E-mail',
+    mailPhone: 'Telefon',
+    mailNotes: 'Uwagi',
+    unconnected: 'Ten formularz nie jest jeszcze podłączony. Dodaj e-mail sklepu albo adres formularza w SHOP na początku src/main.js.',
+    contactSoon: 'Dane kontaktowe wkrótce',
+  },
+  uk: {
+    size: 'Приблизно {w} × {h} см',
+    summary: '«{words}»: шрифт {font}, колір {color}, ширина {w} см. Перегляд: {place}.',
+    needName: 'Вкажіть ім’я, щоб ми знали, кому відповісти.',
+    needEmail: 'Вкажіть електронну пошту для відповіді.',
+    badEmail: 'Схоже, адресу пошти введено не повністю.',
+    sending: 'Надсилаємо ваш запит…',
+    sentTitle: 'Запит надіслано',
+    sentText: 'Ми відповімо на {email} з ескізом і ціною.',
+    failed: 'Не вдалося надіслати запит. Перевірте з’єднання і спробуйте ще раз.',
+    failedEmail: 'Не вдалося надіслати запит. Перевірте з’єднання і спробуйте ще раз або напишіть на {email}.',
+    mailTitle: 'Ще один крок',
+    mailText: 'Відкрився ваш поштовий застосунок із готовим запитом. Додайте там логотип, якщо він є, і надішліть лист.',
+    mailSubject: 'Запит ціни на неонову вивіску',
+    mailSign: 'Неон',
+    mailHangs: 'Місце',
+    mailName: 'Ім’я',
+    mailEmail: 'Пошта',
+    mailPhone: 'Телефон',
+    mailNotes: 'Примітки',
+    unconnected: 'Цю форму ще не підключено. Додайте пошту магазину або адресу форми в SHOP на початку src/main.js.',
+    contactSoon: 'Контакти незабаром',
+  },
+};
+
+/** The page's language: /pl/ is Polish, /uk/ Ukrainian, everything else English. `?lang=uk` forces one, for previews. */
+export const lang = (() => {
+  if (typeof location === 'undefined') return 'en';
+  const forced = new URLSearchParams(location.search).get('lang');
+  if (forced in LANGS) return forced;
+  const first = location.pathname.split('/')[1];
+  return first in TEXT ? first : 'en';
+})();
+
+/** A script string in the page's language, with `{name}` values filled in. */
+export function t(key, values = {}) {
+  const text = SCRIPT[lang][key] ?? SCRIPT.en[key] ?? key;
+  return text.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
+}
+
+/** In the browser: mark the current language in the switcher and translate the page. Safe to run twice. */
+export function applyLanguage() {
+  for (const link of document.querySelectorAll('.langs a')) {
+    const code = link.hreflang;
+    if (code === lang) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+    // Remember a choice made by hand, so the first-visit language guess never overrides it.
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem('lang', code);
+      } catch {}
+    });
+  }
+  if (lang === 'en') return;
+  const page = PAGE[lang];
+  document.documentElement.lang = lang;
+  document.title = page.title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const text = TEXT[lang][el.dataset.i18n];
+    if (text) el.textContent = text;
+  }
+  const words = document.querySelector('input[name="text"]');
+  if (words && Object.values(PAGE).some((p) => p.words === words.value)) words.value = page.words;
+}
+
+const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** At build time: the built index.html in another language, as a string. */
+export function translateHtml(html, code) {
+  let out = html;
+  for (const [key, text] of Object.entries(TEXT[code])) {
+    const marked = new RegExp(`(<[^<>]*\\bdata-i18n="${key}"[^<>]*>)[^<]*(<)`, 'g');
+    out = out.replace(marked, (_, open, close) => open + escapeHtml(text) + close);
+  }
+  const page = PAGE[code];
+  const en = PAGE.en;
+  return out
+    .replace('<html lang="en">', `<html lang="${code}">`)
+    .replace(`<title>${escapeHtml(en.title)}</title>`, `<title>${escapeHtml(page.title)}</title>`)
+    .replace(`content="${en.description}"`, `content="${page.description}"`)
+    .replace(`value="${en.words}"`, `value="${page.words}"`)
+    .replace(/(<a[^<>]*hreflang="en"[^<>]*) aria-current="true"/, '$1')
+    .replace(new RegExp(`(<a[^<>]*hreflang="${code}"[^<>]*)>`), '$1 aria-current="true">');
+}

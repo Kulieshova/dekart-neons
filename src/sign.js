@@ -10,7 +10,9 @@ export function layoutText(text, font, size = 1, tracking = 0) {
   const k = size / EM;
   const letters = [];
   let x = 0;
-  for (const ch of text) {
+  for (const typed of text) {
+    // Ukrainian uses a curly apostrophe (ім’я); the fonts only have the straight one.
+    const ch = typed === '’' || typed === 'ʼ' ? "'" : typed;
     const g = font.glyphs[ch] || font.glyphs['?'];
     if (!g) continue;
     if (g.s.length) {

@@ -8,7 +8,11 @@ import allure from './fonts/allure.json';
 import felix from './fonts/felix.json';
 import osmotron from './fonts/osmotron.json';
 import readability from './fonts/readability.json';
+import { lang, t, applyLanguage, PAGE } from './i18n.js';
 import './style.css';
+
+// Before anything is measured or built, so the Polish page lays out with Polish words.
+applyLanguage();
 
 const FONTS = { allure, felix, osmotron, readability };
 const C = {
@@ -65,41 +69,95 @@ function underline(width, y, color) {
   return { letters: [[pts]], width, color, power: 0.5, radius: 0.03 * thick() };
 }
 
+/** A part set to a width on the wall, whatever the words: how the Polish samples match the English ones. */
+function sizedPart(text, fontKey, width, color, opts = {}) {
+  const probe = layoutText(text, FONTS[fontKey], 1, opts.tracking ?? 0);
+  return textPart(text, fontKey, width / Math.max(probe.width, 0.01), color, opts);
+}
+
+const heart = (x, y) => ({ letters: [[heartStroke(0.62)]], width: 0.6, color: C.red, x, y, radius: 0.028 * thick(), power: 0.7 });
+
+// The sample signs say something a customer there would actually order.
+const SAMPLES = {
+  en: {
+    bar: () => [
+      textPart('open', 'osmotron', 0.86, C.cyan, { y: 0.28, radius: 0.03, tracking: 0.06 }),
+      textPart('late', 'allure', 1.75, C.amber, { y: -0.72, x: 0.5, radius: 0.03 }),
+    ],
+    wedding: () => [
+      textPart('better', 'allure', 1.5, C.blush, { y: 0.3, x: -0.35, radius: 0.03, drive: 0.72 }),
+      textPart('together', 'allure', 1.5, C.blush, { y: -0.55, x: 0.3, radius: 0.03, drive: 0.72 }),
+      heart(1.95, 0.36),
+    ],
+    kids: () => [
+      textPart('dream', 'felix', 1.15, C.lime, { y: 0.42, x: -0.6, radius: 0.032 }),
+      textPart('big', 'allure', 2.3, C.pink, { y: -0.72, x: 0.55, radius: 0.03 }),
+    ],
+    home: () => [
+      textPart('stay a', 'felix', 1.05, C.amber, { y: 0.44, x: -0.75, radius: 0.032 }),
+      textPart('while', 'allure', 2.0, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
+    ],
+  },
+  pl: {
+    // "open till morning", "together forever", "colourful dreams" (the Polish goodnight), "it's good here"
+    bar: () => [
+      sizedPart('otwarte', 'osmotron', 3.1, C.cyan, { y: 0.28, radius: 0.03, tracking: 0.06 }),
+      sizedPart('do rana', 'allure', 3.3, C.amber, { y: -0.72, x: 0.4, radius: 0.03 }),
+    ],
+    wedding: () => [
+      sizedPart('razem', 'allure', 2.7, C.blush, { y: 0.3, x: -0.45, radius: 0.03, drive: 0.72 }),
+      sizedPart('na zawsze', 'allure', 3.9, C.blush, { y: -0.55, x: 0.2, radius: 0.03, drive: 0.72 }),
+      heart(1.55, 0.4),
+    ],
+    kids: () => [
+      sizedPart('kolorowych', 'felix', 3.4, C.lime, { y: 0.58, x: -0.3, radius: 0.03 }),
+      sizedPart('snów', 'allure', 3.0, C.pink, { y: -0.7, x: 0.5, radius: 0.03 }),
+    ],
+    home: () => [
+      sizedPart('tu jest', 'felix', 2.5, C.amber, { y: 0.44, x: -0.75, radius: 0.032 }),
+      sizedPart('dobrze', 'allure', 3.7, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
+    ],
+  },
+  uk: {
+    // "open till morning", "together forever", "colourful dreams", "it's cosy here"
+    bar: () => [
+      sizedPart('ВІДЧИНЕНО', 'osmotron', 3.5, C.cyan, { y: 0.3, radius: 0.03 }),
+      sizedPart('до ранку', 'allure', 3.2, C.amber, { y: -0.62, x: 0.35, radius: 0.03 }),
+    ],
+    wedding: () => [
+      sizedPart('разом', 'allure', 2.5, C.blush, { y: 0.32, x: -0.5, radius: 0.03, drive: 0.72 }),
+      sizedPart('назавжди', 'allure', 3.9, C.blush, { y: -0.5, x: 0.15, radius: 0.03, drive: 0.72 }),
+      heart(1.45, 0.48),
+    ],
+    kids: () => [
+      sizedPart('кольорових', 'felix', 3.5, C.lime, { y: 0.5, x: -0.3, radius: 0.03 }),
+      sizedPart('снів', 'allure', 2.6, C.pink, { y: -0.62, x: 0.5, radius: 0.032 }),
+    ],
+    home: () => [
+      sizedPart('тут', 'felix', 1.5, C.amber, { y: 0.46, x: -0.95, radius: 0.032 }),
+      sizedPart('затишно', 'allure', 3.8, C.violet, { y: -0.56, x: 0.3, radius: 0.03 }),
+    ],
+  },
+}[lang];
+
 const signDefs = [
   // 0: the shop's own sign
   () => [
     textPart('Dekart', 'allure', 2.3, C.pink, { y: 0.05, radius: 0.034, power: 1.25 }),
     textPart('NEONS', 'osmotron', 0.36, C.blue, { y: -0.7, x: 0.9, tracking: 0.45, radius: 0.03, power: 0.5 }),
   ],
-  // 1: a bar
-  () => [
-    textPart('open', 'osmotron', 0.86, C.cyan, { y: 0.28, radius: 0.03, tracking: 0.06 }),
-    textPart('late', 'allure', 1.75, C.amber, { y: -0.72, x: 0.5, radius: 0.03 }),
-  ],
-  // 2: a wedding
-  () => [
-    textPart('better', 'allure', 1.5, C.blush, { y: 0.3, x: -0.35, radius: 0.03, drive: 0.72 }),
-    textPart('together', 'allure', 1.5, C.blush, { y: -0.55, x: 0.3, radius: 0.03, drive: 0.72 }),
-    { letters: [[heartStroke(0.62)]], width: 0.6, color: C.red, x: 1.95, y: 0.36, radius: 0.028 * thick(), power: 0.7 },
-  ],
-  // 3: a kid's room
-  () => [
-    textPart('dream', 'felix', 1.15, C.lime, { y: 0.42, x: -0.6, radius: 0.032 }),
-    textPart('big', 'allure', 2.3, C.pink, { y: -0.72, x: 0.55, radius: 0.03 }),
-  ],
-  // 4: a living room
-  () => [
-    textPart('stay a', 'felix', 1.05, C.amber, { y: 0.44, x: -0.75, radius: 0.032 }),
-    textPart('while', 'allure', 2.0, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
-  ],
+  SAMPLES.bar,
+  SAMPLES.wedding,
+  SAMPLES.kids,
+  SAMPLES.home,
 ];
 
 // The rooms are drawn at roughly this scale, which is what turns a width in centimetres into a sign.
 const CM_PER_UNIT = 35;
-const design = { text: 'Your words', font: 'allure', color: C.pink, width: 120, height: 0 };
+const design = { text: PAGE[lang].words, font: 'allure', color: C.pink, width: 120, height: 0 };
 
 function designParts() {
-  const text = design.text.trim() || 'Your words';
+  const text = design.text.trim() || PAGE[lang].words;
   // Lay the words out once to learn their proportions, then again at the width that was asked for.
   const probe = layoutText(text, FONTS[design.font], 1);
   const target = design.width / CM_PER_UNIT;
@@ -114,7 +172,7 @@ function designParts() {
     bottom = Math.min(bottom, y);
     top = Math.max(top, y);
   }
-  const rule = underline(Math.min(part.width * 0.7, 3.4), bottom - Math.max(0.07, (top - bottom) * 0.16), design.color);
+  const rule = underline(Math.min(part.width * 0.7, 3.4), bottom - Math.max(0.11, (top - bottom) * 0.16), design.color);
   rule.radius = part.radius;
   bottom = rule.letters[0][0][0][1] - 0.03;
   design.height = (top - bottom) * CM_PER_UNIT;
@@ -424,7 +482,7 @@ function showSize() {
   if (!sizeOut) return;
   const inches = (cm) => Math.round(cm / 2.54);
   const h = Math.round(design.height);
-  sizeOut.textContent = `About ${design.width} × ${h} cm (${inches(design.width)} × ${inches(h)} in)`;
+  sizeOut.textContent = t('size', { w: design.width, h, wi: inches(design.width), hi: inches(h) });
 }
 if (form) {
   form.addEventListener('input', (e) => {
@@ -465,8 +523,14 @@ if (form) {
 
   const chosen = (name) => form.querySelector(`input[name="${name}"]:checked`)?.nextElementSibling?.textContent.trim() ?? '';
   function summary() {
-    const words = design.text.trim() || 'Your words';
-    return `“${words}” in ${chosen('font').toLowerCase()} lettering, ${chosen('color').toLowerCase()}, ${design.width} cm wide. Shown in: ${chosen('place').toLowerCase()}.`;
+    const words = design.text.trim() || PAGE[lang].words;
+    return t('summary', {
+      words,
+      font: chosen('font').toLowerCase(),
+      color: chosen('color').toLowerCase(),
+      w: design.width,
+      place: chosen('place').toLowerCase(),
+    });
   }
 
   function complain(input, message) {
@@ -491,10 +555,10 @@ if (form) {
 
   function validate() {
     const { name, email } = form.elements;
-    const okName = complain(name, name.value.trim() ? '' : 'Add your name so we know who to reply to.');
+    const okName = complain(name, name.value.trim() ? '' : t('needName'));
     const okEmail = complain(
       email,
-      !email.value.trim() ? 'Add an email address we can reply to.' : email.validity.valid ? '' : 'That email address looks incomplete.',
+      !email.value.trim() ? t('needEmail') : email.validity.valid ? '' : t('badEmail'),
     );
     if (!okName) name.focus();
     else if (!okEmail) email.focus();
@@ -511,17 +575,17 @@ if (form) {
     if (SHOP.formEndpoint) {
       const button = steps.details.querySelector('button[type="submit"]');
       button.disabled = true;
-      status.textContent = 'Sending your request…';
+      status.textContent = t('sending');
       try {
         const response = await fetch(SHOP.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
         if (!response.ok) throw new Error(String(response.status));
-        sentTitle.textContent = 'Request sent';
-        sentText.textContent = `We will reply to ${data.get('email')} with a drawing and a price.`;
+        sentTitle.textContent = t('sentTitle');
+        sentText.textContent = t('sentText', { email: data.get('email') });
         showStep('sent');
       } catch {
         status.textContent = SHOP.email
-          ? `The request did not send. Check your connection and try again, or email ${SHOP.email}.`
-          : 'The request did not send. Check your connection and try again.';
+          ? t('failedEmail', { email: SHOP.email })
+          : t('failed');
       } finally {
         button.disabled = false;
       }
@@ -530,21 +594,21 @@ if (form) {
 
     if (SHOP.email) {
       const lines = [
-        `Sign: ${summary()}`,
-        `Hangs: ${data.get('location')}`,
-        `Name: ${data.get('name')}`,
-        `Email: ${data.get('email')}`,
-        data.get('phone') ? `Phone: ${data.get('phone')}` : '',
-        data.get('notes') ? `Notes: ${data.get('notes')}` : '',
+        `${t('mailSign')}: ${summary()}`,
+        `${t('mailHangs')}: ${chosen('location')}`,
+        `${t('mailName')}: ${data.get('name')}`,
+        `${t('mailEmail')}: ${data.get('email')}`,
+        data.get('phone') ? `${t('mailPhone')}: ${data.get('phone')}` : '',
+        data.get('notes') ? `${t('mailNotes')}: ${data.get('notes')}` : '',
       ].filter(Boolean);
-      window.location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent('Neon sign quote request')}&body=${encodeURIComponent(lines.join('\n'))}`;
-      sentTitle.textContent = 'One more step';
-      sentText.textContent = 'Your email app has opened with the request filled in. Attach your logo there if you have one, and press send.';
+      window.location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(lines.join('\n'))}`;
+      sentTitle.textContent = t('mailTitle');
+      sentText.textContent = t('mailText');
       showStep('sent');
       return;
     }
 
-    status.textContent = 'This form is not connected yet. Add the shop email or a form address to SHOP at the top of src/main.js.';
+    status.textContent = t('unconnected');
   }
 
   form.addEventListener('submit', (e) => {
@@ -596,7 +660,7 @@ if (contact) {
     SHOP.instagram && ['a', `@${SHOP.instagram}`, `https://instagram.com/${SHOP.instagram}`],
     SHOP.city && ['span', SHOP.city],
   ].filter(Boolean);
-  if (!rows.length) rows.push(['span', 'Contact details to come']);
+  if (!rows.length) rows.push(['span', t('contactSoon')]);
   for (const [tag, text, href] of rows) {
     const li = document.createElement('li');
     const el = document.createElement(tag);
