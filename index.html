@@ -107,6 +107,17 @@
               <input name="text" type="text" maxlength="22" value="Your words" autocomplete="off" />
             </label>
 
+            <div class="logo-row">
+              <label class="upload">
+                <input name="logo" type="file" accept=".svg,image/svg+xml" />
+                <span data-i18n="logoUpload">Or upload a logo (SVG)</span>
+              </label>
+              <span class="logo-name" id="logo-name"></span>
+              <button class="back" type="button" id="logo-clear" hidden data-i18n="logoRemove">Remove</button>
+              <label class="check" id="logo-own" hidden><input name="logoColors" type="checkbox" checked /><span data-i18n="logoOwn">Keep the logo's colours</span></label>
+              <p class="logo-note" id="logo-note" role="status"></p>
+            </div>
+
             <fieldset class="field">
               <legend data-i18n="fieldFont">Lettering</legend>
               <div class="choices">
@@ -115,19 +126,22 @@
                 <label><input type="radio" name="font" value="readability" /><span data-i18n="fontClean">Clean</span></label>
                 <label><input type="radio" name="font" value="osmotron" /><span data-i18n="fontWide">Wide</span></label>
               </div>
+              <p class="catalog-line"><button class="back" type="button" id="catalog-open" data-i18n="catalogOpen">See all 40 letterings</button> <span id="catalog-chosen"></span></p>
             </fieldset>
 
             <fieldset class="field">
               <legend data-i18n="fieldColor">Tube colour</legend>
               <div class="swatches">
-                <label><input type="radio" name="color" value="#ff2a8a" checked /><span style="--c: #ff2a8a" data-i18n="colorPink">Pink</span></label>
-                <label><input type="radio" name="color" value="#ff3d24" /><span style="--c: #ff3d24" data-i18n="colorRed">Red</span></label>
-                <label><input type="radio" name="color" value="#ffab1a" /><span style="--c: #ffab1a" data-i18n="colorAmber">Amber</span></label>
-                <label><input type="radio" name="color" value="#9dff3a" /><span style="--c: #9dff3a" data-i18n="colorLime">Lime</span></label>
-                <label><input type="radio" name="color" value="#12e2ff" /><span style="--c: #12e2ff" data-i18n="colorCyan">Cyan</span></label>
-                <label><input type="radio" name="color" value="#3f9bff" /><span style="--c: #3f9bff" data-i18n="colorBlue">Blue</span></label>
-                <label><input type="radio" name="color" value="#9a63ff" /><span style="--c: #9a63ff" data-i18n="colorViolet">Violet</span></label>
+                <label><input type="radio" name="color" value="#ffffff" /><span style="--c: #ffffff" data-i18n="colorWhite">White</span></label>
                 <label><input type="radio" name="color" value="#ffd2b0" /><span style="--c: #ffd2b0" data-i18n="colorWarm">Warm white</span></label>
+                <label><input type="radio" name="color" value="#ffe81a" /><span style="--c: #ffe81a" data-i18n="colorYellow">Yellow</span></label>
+                <label><input type="radio" name="color" value="#ff7a1a" /><span style="--c: #ff7a1a" data-i18n="colorOrange">Orange</span></label>
+                <label><input type="radio" name="color" value="#ff3d24" /><span style="--c: #ff3d24" data-i18n="colorRed">Red</span></label>
+                <label><input type="radio" name="color" value="#ff2a8a" checked /><span style="--c: #ff2a8a" data-i18n="colorPink">Pink</span></label>
+                <label><input type="radio" name="color" value="#9a63ff" /><span style="--c: #9a63ff" data-i18n="colorViolet">Violet</span></label>
+                <label><input type="radio" name="color" value="#2ec4ff" /><span style="--c: #2ec4ff" data-i18n="colorSky">Blue</span></label>
+                <label><input type="radio" name="color" value="#2447e0" /><span style="--c: #2447e0" data-i18n="colorNavy">Navy</span></label>
+                <label><input type="radio" name="color" value="#22e04a" /><span style="--c: #22e04a" data-i18n="colorGreen">Green</span></label>
               </div>
             </fieldset>
 
@@ -141,6 +155,32 @@
               </div>
               <p class="size" id="design-size" aria-live="polite"></p>
             </fieldset>
+            <fieldset class="field">
+              <legend data-i18n="fieldBacking">Backing board</legend>
+              <div class="choices">
+                <label><input type="radio" name="backing" value="clear" checked /><span data-i18n="backClear">Clear</span></label>
+                <label><input type="radio" name="backing" value="black" /><span data-i18n="backBlack">Black</span></label>
+                <label><input type="radio" name="backing" value="white" /><span data-i18n="backWhite">White</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend data-i18n="fieldShape">Board shape</legend>
+              <div class="choices">
+                <label><input type="radio" name="shape" value="contour" checked /><span data-i18n="shapeContour">Cut to shape</span></label>
+                <label><input type="radio" name="shape" value="rect" /><span data-i18n="shapeRect">Rectangle</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend data-i18n="fieldMount">Mounting</legend>
+              <div class="choices">
+                <label><input type="radio" name="mount" value="standoffs" checked /><span data-i18n="mountStandoffs">Standoffs</span></label>
+                <label><input type="radio" name="mount" value="wires" /><span data-i18n="mountWires">Hanging wires</span></label>
+                <label><input type="radio" name="mount" value="stand" /><span data-i18n="mountStand">Stand</span></label>
+              </div>
+            </fieldset>
+
 
             <fieldset class="field">
               <legend data-i18n="fieldPlace">See it in</legend>
@@ -336,6 +376,17 @@
       </div>
       <p class="foot-legal">© 2026 Dekart Neons</p>
     </footer>
+
+    <dialog class="catalog" id="catalog" aria-labelledby="catalog-title">
+      <form method="dialog"><button class="back" data-i18n="catalogClose">Close</button></form>
+      <h3 id="catalog-title" data-i18n="catalogTitle">Lettering catalogue</h3>
+      <img src="/options/lettering-catalogue.webp" alt="Forty numbered neon lettering styles, from script to block letters" width="1024" height="1024" loading="lazy" />
+      <label class="field">
+        <span data-i18n="catalogPick">Catalogue number</span>
+        <select name="catalog" form="designer"><option value="">—</option></select>
+      </label>
+      <p data-i18n="catalogNote">The preview shows the closest of our four preview letterings. The drawing we send you uses the one you pick here.</p>
+    </dialog>
 
     <script type="module" src="/src/main.js"></script>
   </body>

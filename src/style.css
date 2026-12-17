@@ -601,6 +601,140 @@ html:not(.js) .panel::before {
   min-height: 50px;
 }
 
+/* A logo instead of words: the upload sits under the text field, and switches it off while a drawing is shown. */
+.logo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin-top: -0.6rem;
+}
+.upload {
+  position: relative;
+  cursor: pointer;
+}
+.upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload span {
+  font: 500 0.7rem var(--text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chalk);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--line);
+}
+.upload:hover span,
+.upload:has(:focus-visible) span {
+  text-decoration-color: var(--chalk);
+}
+.logo-name {
+  font-size: 0.85rem;
+  color: var(--dim);
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.logo-name:empty {
+  display: none;
+}
+.logo-row .back {
+  min-height: 0;
+  font-size: 0.8rem;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--dim);
+  cursor: pointer;
+}
+.check[hidden] {
+  display: none;
+}
+.check input {
+  accent-color: var(--tube, var(--pink));
+}
+.logo-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--error);
+}
+.logo-note:empty {
+  display: none;
+}
+.designer.has-logo input[name='text'],
+.designer.has-logo .choices:has(input[name='font']) {
+  opacity: 0.35;
+}
+
+/* The shop's lettering catalogue, opened from the designer. */
+.catalog-line {
+  margin: -0.2rem 0 0;
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  color: var(--dim);
+  opacity: 1;
+  transform: none;
+}
+.catalog-line .back {
+  min-height: 0;
+  font-size: 0.8rem;
+}
+.catalog {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  background: #0b0a12;
+  color: var(--chalk);
+  overflow: auto;
+}
+.catalog::backdrop {
+  background: rgba(7, 6, 13, 0.78);
+  backdrop-filter: blur(6px);
+}
+.catalog form {
+  display: flex;
+  justify-content: flex-end;
+}
+.catalog h3 {
+  margin: 0 0 1rem;
+  font: italic 400 2rem/1.1 var(--display);
+}
+.catalog img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 1.2rem;
+}
+.catalog select {
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #121019;
+  color: var(--chalk);
+  font: 400 1rem var(--text);
+}
+.catalog p {
+  margin: 1rem 0 0;
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+
 /* Steps of the order: design, your details, sent. */
 .step {
   display: grid;

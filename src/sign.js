@@ -41,7 +41,7 @@ function tubeGeometry(stroke, radius) {
   // Centripetal Catmull-Rom rounds the font's polyline corners the way bent glass does.
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   const length = curve.getLength();
-  const segments = Math.max(8, Math.min(220, Math.round(length / (radius * 1.6))));
+  const segments = Math.max(8, Math.min(360, Math.round(length / (radius * 0.9))));
   const parts = [new THREE.TubeGeometry(curve, segments, radius, 7, false)];
   for (const end of [pts[0], pts[pts.length - 1]]) {
     const cap = new THREE.SphereGeometry(radius, 7, 5);
@@ -137,6 +137,8 @@ export class NeonSign {
       spot.level = s ? s.total / s.n : 0;
     }
     this.version = (this.version ?? 0) + 1;
+    // Whatever is hung with the sign (its backing board) follows its brightness.
+    this.onApply?.(this.level);
   }
 
   /** Average brightness, 0 to about 1. */
@@ -212,4 +214,231 @@ export function heartStroke(size = 1) {
     pts.push([(x / 34) * size, (y / 34) * size + size * 0.42]);
   }
   return pts.slice(1, -1); // leave the small gap a real tube has where it starts and ends
+}
+
+/**
+ * Read an SVG file's shapes as tube runs. Every outline in the drawing, filled or stroked,
+ * becomes one run of points; the whole drawing is centred and scaled so its width is 1, with y
+ * pointing up. Each run keeps the colour it was drawn in. Text that was not converted to outlines
+ * has no shape to follow and is skipped.
+ */
+export async function svgStrokes(svgText) {
+  const { SVGLoader } = await import('three/addons/loaders/SVGLoader.js');
+  const { paths } = new SVGLoader().parse(svgText);
+  const runs = [];
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const path of paths) {
+    const style = path.userData?.style ?? {};
+    const paint = style.fill && style.fill !== 'none' ? style.fill : style.stroke && style.stroke !== 'none' ? style.stroke : null;
+    if (!paint || style.fillOpacity === 0 || style.opacity === 0) continue;
+    let color = null;
+    try {
+      color = `#${new THREE.Color().setStyle(paint).getHexString()}`;
+    } catch {
+      color = null;
+    }
+    for (const sub of path.subPaths) {
+      const points = sub.getPoints(10).map((p) => [p.x, -p.y]);
+      if (points.length < 2) continue;
+      const first = points[0];
+      const last = points[points.length - 1];
+      // A filled shape is a closed outline even when the file leaves the last edge unsaid.
+      const filled = style.fill && style.fill !== 'none';
+      if ((sub.autoClose || filled) && Math.hypot(first[0] - last[0], first[1] - last[1]) > 1e-6) points.push([...first]);
+      for (const [x, y] of points) {
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+      runs.push({ color, points });
+    }
+  }
+  const width = maxX - minX;
+  const height = maxY - minY;
+  if (!runs.length || !(width > 0) || !(height > 0)) return null;
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const length = (points) => points.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) : 0), 0);
+  const kept = runs
+    .map((run) => ({ color: run.color, points: run.points.map(([x, y]) => [(x - cx) / width, (y - cy) / width]) }))
+    // Specks too small to bend a tube around are left out.
+    .filter((run) => length(run.points) > 0.02);
+  return kept.length ? { runs: kept, aspect: width / height } : null;
+}
+
+/** Add points along long straight edges, so a smooth tube still turns its corners where the drawing does. */
+export function densify(points, step) {
+  const out = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (let k = 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  }
+  return out;
+}
+
+/**
+ * The acrylic board a sign is mounted on, and how it is fixed to the wall.
+ * `shape` is 'contour' (cut a couple of centimetres around the tubes) or 'rect'; `finish` is
+ * 'clear', 'black' or 'white'; `mount` is 'standoffs', 'wires' or 'stand'. Returns a group to
+ * add to the sign's own group; `group.userData.glow(level)` lights a clear board's cut edge.
+ */
+export function buildBoard(parts, { shape = 'contour', finish = 'clear', mount = 'standoffs', color = '#ffffff' } = {}) {
+  const strokes = [];
+  let radius = 0.03;
+  for (const part of parts) {
+    radius = part.radius ?? radius;
+    for (const letter of part.letters) for (const stroke of letter) strokes.push(stroke.map(([x, y]) => [x + (part.x ?? 0), y + (part.y ?? 0)]));
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const stroke of strokes) for (const [x, y] of stroke) {
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
+  const group = new THREE.Group();
+  if (!strokes.length) return group;
+
+  const margin = shape === 'rect' ? 0.17 : 0.08;
+  const w = maxX - minX + margin * 2;
+  const h = maxY - minY + margin * 2;
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const scale = Math.min(360, 2048 / Math.max(w, h));
+  const pw = Math.max(2, Math.round(w * scale));
+  const ph = Math.max(2, Math.round(h * scale));
+  const rim = Math.max(2, 0.012 * scale);
+
+  // The board's outline is drawn twice, the second time a rim's width smaller: what is in the
+  // first and not the second is the cut edge, which on clear acrylic is the part that catches light.
+  const mask = (inset) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = pw;
+    canvas.height = ph;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = ctx.strokeStyle = '#fff';
+    if (shape === 'rect') {
+      ctx.beginPath();
+      ctx.roundRect(inset, inset, pw - inset * 2, ph - inset * 2, Math.max(0, 0.05 * scale - inset));
+      ctx.fill();
+    } else {
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.lineWidth = margin * 2 * scale - inset * 2;
+      for (const stroke of strokes) {
+        ctx.beginPath();
+        stroke.forEach(([x, y], i) => {
+          const px = (x - minX + margin) * scale;
+          const py = (maxY - y + margin) * scale;
+          if (i) ctx.lineTo(px, py);
+          else ctx.moveTo(px, py);
+        });
+        ctx.stroke();
+      }
+    }
+    return ctx.getImageData(0, 0, pw, ph).data;
+  };
+  const outer = mask(0);
+  const inner = mask(rim);
+  const image = new ImageData(pw, ph);
+  const clear = finish === 'clear';
+  for (let i = 0; i < pw * ph; i++) {
+    const body = outer[i * 4 + 3] / 255;
+    const core = inner[i * 4 + 3] / 255;
+    const edge = body * (1 - core);
+    const shade = clear ? 150 + 105 * edge : 255;
+    image.data[i * 4] = image.data[i * 4 + 1] = image.data[i * 4 + 2] = shade;
+    image.data[i * 4 + 3] = 255 * (clear ? edge * 0.6 + core * 0.07 : body);
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = pw;
+  canvas.height = ph;
+  canvas.getContext('2d').putImageData(image, 0, 0);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+
+  const material = new THREE.MeshStandardMaterial({
+    map,
+    // White is kept well below paper white: right behind the tubes it would otherwise blow out.
+    color: clear ? 0xffffff : finish === 'black' ? 0x08080b : 0x8f8d89,
+    roughness: clear ? 0.1 : finish === 'black' ? 0.22 : 0.6,
+    metalness: 0,
+    transparent: true,
+    depthWrite: !clear,
+    emissive: new THREE.Color(color),
+    emissiveMap: clear ? map : null,
+    emissiveIntensity: 0,
+  });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
+  board.position.set(cx, cy, -radius * 1.4);
+  board.renderOrder = -1;
+  group.add(board);
+  group.userData.glow = (level) => {
+    material.emissiveIntensity = clear ? level * 0.9 : 0;
+  };
+
+  // ----- how it hangs -----
+  const steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: 0.25, metalness: 1 });
+  const z = -radius * 1.4;
+  const nearest = (x, y) => {
+    let best = null;
+    let bestD = Infinity;
+    for (const stroke of strokes) for (const p of stroke) {
+      const d = (p[0] - x) ** 2 + (p[1] - y) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = p;
+      }
+    }
+    return best;
+  };
+  if (mount === 'standoffs') {
+    const spots = [];
+    for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+      let x = cx + sx * (w / 2 - 0.07);
+      let y = cy + sy * (h / 2 - 0.07);
+      if (shape !== 'rect') {
+        // On a cut board there is only acrylic near the tubes: sit just outside the nearest one.
+        const p = nearest(x, y);
+        const len = Math.hypot(x - p[0], y - p[1]) || 1;
+        x = p[0] + ((x - p[0]) / len) * margin * 0.5;
+        y = p[1] + ((y - p[1]) / len) * margin * 0.5;
+      }
+      if (spots.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 0.25)) continue;
+      spots.push([x, y]);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 20), steel);
+      cap.rotation.x = Math.PI / 2;
+      cap.position.set(x, y, z + 0.012);
+      group.add(cap);
+    }
+  } else if (mount === 'wires') {
+    for (const side of [-1, 1]) {
+      const x = cx + side * w * 0.36;
+      const top = shape === 'rect' ? cy + h / 2 - 0.04 : nearest(x, maxY)[1] + margin * 0.5;
+      const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 6, 6), steel);
+      wire.position.set(x, top + 3, z + 0.005);
+      const clip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 12), steel);
+      clip.rotation.x = Math.PI / 2;
+      clip.position.set(x, top, z + 0.012);
+      group.add(wire, clip);
+    }
+  } else if (mount === 'stand') {
+    for (const side of [-1, 1]) {
+      const x = cx + side * w * 0.3;
+      const bottom = shape === 'rect' ? cy - h / 2 : nearest(x, minY)[1] - margin;
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.2), steel);
+      foot.position.set(x, bottom + 0.015, z);
+      group.add(foot);
+    }
+  }
+  return group;
 }
