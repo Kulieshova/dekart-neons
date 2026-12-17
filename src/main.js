@@ -1,0 +1,663 @@
+import * as THREE from 'three';
+import gsap from 'gsap';
+import Lenis from 'lenis';
+import { createRoom } from './room.js';
+import { NeonSign, layoutText, heartStroke } from './sign.js';
+import { buildBar, buildWedding, buildKidsRoom, buildLivingRoom, buildShowroomEnds } from './sets.js';
+import allure from './fonts/allure.json';
+import felix from './fonts/felix.json';
+import osmotron from './fonts/osmotron.json';
+import readability from './fonts/readability.json';
+import './style.css';
+
+const FONTS = { allure, felix, osmotron, readability };
+const C = {
+  pink: '#ff2a8a',
+  blue: '#3f9bff',
+  cyan: '#12e2ff',
+  amber: '#ffab1a',
+  blush: '#ffd2b0',
+  lime: '#9dff3a',
+  violet: '#9a63ff',
+  red: '#ff3d24',
+};
+
+// The shop's details. Fill these in and the footer and the quote form start using them.
+// `formEndpoint` is a form service address that accepts a POST (Formspree, Web3Forms, your own);
+// without one, requests open the customer's email app addressed to `email`.
+const SHOP = { email: '', phone: '', instagram: '', city: '', formEndpoint: '' };
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('room');
+let room;
+try {
+  room = createRoom(canvas);
+} catch (error) {
+  // No WebGL: drop back to the plain page, where every chapter's words are simply visible.
+  document.documentElement.classList.remove('js');
+  throw error;
+}
+const { scene, camera } = room;
+
+// ---------- Signs ----------
+
+const SPACING = 11;
+const SIGN_Y = 0.5;
+
+// One stop per chapter. The first and last are the bare showroom wall; the rest are places.
+const SETS = [null, buildBar, buildWedding, buildKidsRoom, buildLivingRoom, null];
+
+// On a narrow screen the camera stands further back, so the glass is drawn thicker to read the same.
+const thick = () => (window.innerWidth / window.innerHeight < 0.9 ? 1.2 : 1);
+
+function textPart(text, fontKey, size, color, opts = {}) {
+  const { letters, width } = layoutText(text, FONTS[fontKey], size, opts.tracking ?? 0);
+  return { letters, width, color, ...opts, radius: (opts.radius ?? 0.03) * thick() };
+}
+
+function underline(width, y, color) {
+  // One long tube with a small flick at the end, like a pen stroke.
+  const pts = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    pts.push([(t - 0.5) * width, y + Math.sin(t * Math.PI) * 0.035 - t * t * 0.02]);
+  }
+  return { letters: [[pts]], width, color, power: 0.5, radius: 0.03 * thick() };
+}
+
+const signDefs = [
+  // 0: the shop's own sign
+  () => [
+    textPart('Dekart', 'allure', 2.3, C.pink, { y: 0.05, radius: 0.034, power: 1.25 }),
+    textPart('NEONS', 'osmotron', 0.36, C.blue, { y: -0.7, x: 0.9, tracking: 0.45, radius: 0.03, power: 0.5 }),
+  ],
+  // 1: a bar
+  () => [
+    textPart('open', 'osmotron', 0.86, C.cyan, { y: 0.28, radius: 0.03, tracking: 0.06 }),
+    textPart('late', 'allure', 1.75, C.amber, { y: -0.72, x: 0.5, radius: 0.03 }),
+  ],
+  // 2: a wedding
+  () => [
+    textPart('better', 'allure', 1.5, C.blush, { y: 0.3, x: -0.35, radius: 0.03, drive: 0.72 }),
+    textPart('together', 'allure', 1.5, C.blush, { y: -0.55, x: 0.3, radius: 0.03, drive: 0.72 }),
+    { letters: [[heartStroke(0.62)]], width: 0.6, color: C.red, x: 1.95, y: 0.36, radius: 0.028 * thick(), power: 0.7 },
+  ],
+  // 3: a kid's room
+  () => [
+    textPart('dream', 'felix', 1.15, C.lime, { y: 0.42, x: -0.6, radius: 0.032 }),
+    textPart('big', 'allure', 2.3, C.pink, { y: -0.72, x: 0.55, radius: 0.03 }),
+  ],
+  // 4: a living room
+  () => [
+    textPart('stay a', 'felix', 1.05, C.amber, { y: 0.44, x: -0.75, radius: 0.032 }),
+    textPart('while', 'allure', 2.0, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
+  ],
+];
+
+// The rooms are drawn at roughly this scale, which is what turns a width in centimetres into a sign.
+const CM_PER_UNIT = 35;
+const design = { text: 'Your words', font: 'allure', color: C.pink, width: 120, height: 0 };
+
+function designParts() {
+  const text = design.text.trim() || 'Your words';
+  // Lay the words out once to learn their proportions, then again at the width that was asked for.
+  const probe = layoutText(text, FONTS[design.font], 1);
+  const target = design.width / CM_PER_UNIT;
+  const size = target / Math.max(probe.width, 0.01);
+  // Real tube is one thickness whatever the sign's size, so small signs look chunkier. Softened a little so both ends stay readable.
+  const radius = THREE.MathUtils.clamp(0.03 * Math.pow(target / 3.4, 0.45), 0.017, 0.036);
+  const part = textPart(text, design.font, size, design.color, { radius });
+
+  let bottom = Infinity;
+  let top = -Infinity;
+  for (const letter of part.letters) for (const stroke of letter) for (const [, y] of stroke) {
+    bottom = Math.min(bottom, y);
+    top = Math.max(top, y);
+  }
+  const rule = underline(Math.min(part.width * 0.7, 3.4), bottom - Math.max(0.07, (top - bottom) * 0.16), design.color);
+  rule.radius = part.radius;
+  bottom = rule.letters[0][0][0][1] - 0.03;
+  design.height = (top - bottom) * CM_PER_UNIT;
+
+  // Hang it by its middle, so every size and lettering sits at the same height on the wall.
+  const middle = (top + bottom) / 2;
+  for (const p of [part, rule]) for (const letter of p.letters) for (const stroke of letter) for (const point of stroke) point[1] -= middle;
+  return [part, rule];
+}
+signDefs.push(designParts);
+
+const sets = SETS.map((build, i) => {
+  const group = new THREE.Group();
+  group.position.x = i * SPACING;
+  scene.add(group);
+  if (build) return { signZ: 0.16, group, isRoom: true, ...build(group) };
+  const set = { glows: [], signY: i === 0 ? SIGN_Y : SIGN_Y + 0.25, signZ: 0.16, group, isRoom: false };
+  // The ends get a group of their own, so the designer can swap its bare wall for a room.
+  const ends = new THREE.Group();
+  group.add(ends);
+  buildShowroomEnds(ends, set, C.pink, i === 0 ? { left: false } : { right: false });
+  set.ends = ends;
+  return set;
+});
+
+const signs = signDefs.map((def, i) => {
+  const sign = new NeonSign({ parts: def() });
+  sign.group.position.set(i * SPACING, sets[i].signY, sets[i].signZ);
+  scene.add(sign.group);
+  return sign;
+});
+
+// A fixed pool of real lights, lent to the signs on either side of the camera. The count never
+// changes, so the materials never recompile and six signs cost the same to shade as two.
+const POOL = 6;
+const pool = Array.from({ length: POOL }, () => {
+  const light = new THREE.PointLight(0xffffff, 0, 12, 1.8);
+  scene.add(light);
+  return light;
+});
+// One more travels with the camera and takes the colour of the nearest sign,
+// standing in for the glow a lit sign throws back into its room.
+const fill = new THREE.PointLight(0xffffff, 0, 16, 1.6);
+scene.add(fill);
+const fillColor = new THREE.Color();
+
+function updateRoomLight() {
+  const a = Math.floor(station);
+  const b = Math.min(signs.length - 1, a + 1);
+  // Nearer sign first, three lights each.
+  const order = station - a < 0.5 ? [a, b] : [b, a];
+  let k = 0;
+  for (const i of order) {
+    const sign = signs[i];
+    for (const spot of sign.spots.slice(0, POOL / 2)) {
+      const light = pool[k++];
+      light.color.copy(spot.color);
+      light.intensity = spot.level * spot.power;
+      light.position.copy(spot.position).add(sign.group.position);
+    }
+    if (a === b) break;
+  }
+  for (; k < POOL; k++) pool[k].intensity = 0;
+
+  const near = Math.round(station);
+  fillColor.setRGB(0, 0, 0);
+  for (const l of signs[near].letters) {
+    fillColor.r += l.material.emissive.r * l.gain * l.level;
+    fillColor.g += l.material.emissive.g * l.gain * l.level;
+    fillColor.b += l.material.emissive.b * l.gain * l.level;
+  }
+  fillColor.multiplyScalar(1 / Math.max(1, signs[near].letters.length));
+  fill.color.lerp(fillColor, 0.12);
+  fill.intensity = sets[near].isRoom ? 22 : 8;
+  // It walks with the camera so the side walls are lit as they slide past, but keeps its
+  // distance from them: right up against glossy tile it would burn a white hole.
+  const fx = THREE.MathUtils.clamp(camera.position.x, near * SPACING - 3.3, near * SPACING + 3.3);
+  fill.position.x += (fx - fill.position.x) * 0.15;
+  fill.position.y = sets[near].signY + 0.6;
+  fill.position.z = 5.2;
+
+  // Lamps, candles and fairy lights come up with their room's sign. Rooms out of sight are not drawn.
+  let moving = 0;
+  sets.forEach((set, i) => {
+    const visible = Math.abs(station - i) < 1.25;
+    if (set.group) set.group.visible = visible;
+    signs[i].group.visible = visible;
+    const level = signs[i].level;
+    for (const g of set.glows) {
+      const d = g.base * level - g.material.emissiveIntensity;
+      g.material.emissiveIntensity += d * 0.08;
+      moving += Math.abs(d);
+    }
+  });
+  return moving;
+}
+
+// ---------- Power ----------
+
+let power = false;
+let touched = false;
+const dark = { v: 0 };
+room.setDarkness(0);
+
+const switches = [...document.querySelectorAll('[data-switch]')];
+
+function setPower(on, { instant = false } = {}) {
+  power = on;
+  touched = true;
+  document.documentElement.classList.toggle('lit', on);
+  for (const el of switches) el.setAttribute('aria-checked', String(on));
+  gsap.to(dark, {
+    v: on ? 1 : 0,
+    duration: instant || reduceMotion ? 0 : on ? 0.5 : 0.9,
+    ease: 'power2.out',
+    onUpdate: () => room.setDarkness(dark.v),
+  });
+  if (!on) {
+    for (const s of signs) s.extinguish({ instant: instant || reduceMotion });
+  } else {
+    wake(true);
+  }
+}
+for (const el of switches) el.addEventListener('click', () => setPower(!power));
+
+// ---------- Scroll: one station per chapter ----------
+
+const chapters = [...document.querySelectorAll('[data-station]')];
+let station = 0; // fractional: 0 = hero, 1 = first chapter…
+
+const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+
+function readStation() {
+  const y = window.scrollY;
+  const vh = window.innerHeight;
+  let f = 0;
+  for (let i = 0; i < chapters.length; i++) {
+    const el = chapters[i];
+    const top = el.offsetTop;
+    const span = el.offsetHeight - (i === chapters.length - 1 ? 0 : 0);
+    if (y < top) break;
+    const local = Math.min(1, (y - top) / Math.max(1, span));
+    // Hold on the sign for the first part of the chapter, then travel to the next.
+    const travel = i === chapters.length - 1 ? 0 : smoother(Math.min(1, Math.max(0, (local - 0.42) / 0.58)));
+    f = i + travel;
+  }
+  // The last chapter has nowhere to travel to.
+  return Math.min(f, chapters.length - 1);
+}
+
+/** Strike the signs near the camera once the power is on. */
+function wake(force = false) {
+  if (!power) return;
+  signs.forEach((sign, i) => {
+    const near = Math.abs(station - i) < 0.62;
+    if (sign.hold) return;
+    if (near && (!sign.lit || force)) sign.strike({ instant: reduceMotion, delay: force && i === Math.round(station) ? 0.12 : 0 });
+  });
+}
+
+function updatePanels() {
+  chapters.forEach((el, i) => el.classList.toggle('is-here', Math.abs(station - i) < 0.2));
+}
+
+// ---------- Camera ----------
+
+const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+  window.addEventListener('pointermove', (e) => {
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+  });
+}
+
+function framing(i) {
+  const portrait = camera.aspect < 0.9;
+  const sign = signs[i];
+  const centred = false;
+  const inRoom = sets[i].isRoom;
+  // At the designer the form covers the left third, so the room is drawn smaller and further right.
+  const atStudio = i === signs.length - 1;
+  const studioRoom = inRoom && atStudio;
+  const fill = portrait ? (inRoom ? 0.72 : 0.84) : i === 0 ? 0.46 : studioRoom ? 0.36 : 0.4;
+  // The designer frames a fixed stretch of wall, so a bigger size looks bigger and a short word does not zoom in.
+  const dist = Math.max(5.2, room.distanceFor(atStudio ? 4.6 : Math.max(sign.width, 2.6), fill));
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const visibleW = 2 * dist * Math.tan(vfov / 2) * camera.aspect;
+  const visibleH = 2 * dist * Math.tan(vfov / 2);
+  return {
+    x: i * SPACING - (portrait || centred ? 0 : visibleW * (i === 0 ? 0.17 : studioRoom ? 0.2 : inRoom ? 0.14 : 0.2)),
+    // Portrait: the sign sits in the upper part, text below. Landscape: a little above centre.
+    // In a room the camera looks lower, so the furniture and floor stay in frame.
+    // On a phone the designer's form fills the lower half, so its sign rides higher still.
+    lookY: sets[i].signY - visibleH * ((portrait ? (atStudio ? 0.3 : 0.2) : inRoom ? 0.2 : 0.13) + (sets[i].drop ?? 0)),
+    dist,
+  };
+}
+
+const look = new THREE.Vector3();
+function placeCamera() {
+  const i = Math.min(signs.length - 2, Math.floor(station));
+  const t = station - i;
+  const a = framing(i);
+  const b = framing(i + 1);
+  const x = THREE.MathUtils.lerp(a.x, b.x, t);
+  const lookY = THREE.MathUtils.lerp(a.lookY, b.lookY, t);
+  // Pull back and swing a little while travelling, so the wall slides past in perspective.
+  const arc = Math.sin(t * Math.PI);
+  const dist = THREE.MathUtils.lerp(a.dist, b.dist, t) + arc * 1.3;
+
+  pointer.sx += (pointer.x - pointer.sx) * 0.05;
+  pointer.sy += (pointer.y - pointer.sy) * 0.05;
+
+  // Haze is set by how far back the camera sits, so a phone gets the same glow as a wide screen.
+  scene.fog.density = 0.3 / dist;
+  camera.position.set(x - arc * 1.6 + pointer.sx * 0.45, lookY + 0.25 - pointer.sy * 0.2, dist);
+  look.set(x + arc * 1.2, lookY, 0);
+  camera.lookAt(look);
+}
+
+// ---------- Designer ----------
+
+// The designer's stop can turn into any of the rooms, so people see their own sign in place.
+const PLACES = { bar: buildBar, wedding: buildWedding, kids: buildKidsRoom, home: buildLivingRoom };
+const STUDIO = signs.length - 1;
+const studio = sets[STUDIO];
+const places = {
+  showroom: { group: studio.ends, glows: studio.glows, signY: SIGN_Y + 0.25, signZ: 0.16, isRoom: false, strip: studio.strip },
+};
+let placeName = 'showroom';
+let placeToken = 0;
+
+function tintStudio() {
+  // The light lines along the walls take the colour of the customer's tube.
+  studio.strip?.emissive.set(design.color);
+}
+
+function setPlace(name) {
+  if (name === placeName || !(name in places || name in PLACES)) return;
+  placeName = name;
+  const token = ++placeToken;
+  const sign = signs[STUDIO];
+  const relight = power;
+
+  const swap = () => {
+    if (token !== placeToken) return;
+    let place = places[name];
+    if (!place) {
+      // Built the first time it is asked for.
+      const group = new THREE.Group();
+      studio.group.add(group);
+      place = places[name] = { signZ: 0.16, group, isRoom: true, ...PLACES[name](group) };
+    }
+    for (const g of studio.glows) g.material.emissiveIntensity = 0;
+    for (const [key, p] of Object.entries(places)) p.group.visible = key === name;
+    studio.glows = place.glows;
+    studio.signZ = place.signZ;
+    studio.isRoom = place.isRoom;
+    studio.drop = place.drop ?? 0;
+    studio.strip = place.strip;
+    tintStudio();
+    const signY = place.signY;
+    gsap.to(studio, {
+      signY,
+      duration: reduceMotion ? 0 : 0.7,
+      ease: 'power2.inOut',
+      onUpdate: () => sign.group.position.set(STUDIO * SPACING, studio.signY, studio.signZ),
+    });
+    sign.group.position.z = studio.signZ;
+    sign.hold = false;
+    if (relight) sign.strike({ instant: reduceMotion, delay: reduceMotion ? 0 : 0.3 });
+  };
+
+  // Lights out, change the room, lights on.
+  if (relight && !reduceMotion) {
+    sign.hold = true;
+    sign.extinguish();
+    gsap.delayedCall(0.45, swap);
+  } else {
+    swap();
+  }
+}
+
+const form = document.getElementById('designer');
+let rebuildTimer = 0;
+function rebuildDesign({ restrike = false, resize = false } = {}) {
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(() => {
+    const sign = signs[signs.length - 1];
+    const wasLit = sign.lit;
+    const before = sign.width;
+    sign.build(designParts());
+    if (wasLit) {
+      if (restrike && !reduceMotion) sign.strike();
+      else sign.setAll(1);
+    }
+    // A new size grows or shrinks into place instead of popping.
+    if (resize && !reduceMotion && before > 0) {
+      gsap.fromTo(sign.group.scale, { x: before / sign.width, y: before / sign.width }, { x: 1, y: 1, duration: 0.5, ease: 'power3.out', overwrite: true });
+    }
+    showSize();
+  }, 90);
+}
+
+const sizeOut = document.getElementById('design-size');
+function showSize() {
+  if (!sizeOut) return;
+  const inches = (cm) => Math.round(cm / 2.54);
+  const h = Math.round(design.height);
+  sizeOut.textContent = `About ${design.width} × ${h} cm (${inches(design.width)} × ${inches(h)} in)`;
+}
+if (form) {
+  form.addEventListener('input', (e) => {
+    // Only the design choices rebuild the sign; typing your name should not.
+    if (!['text', 'font', 'color', 'width', 'place'].includes(e.target.name)) return;
+    const data = new FormData(form);
+    const before = { ...design };
+    design.text = String(data.get('text') || '').slice(0, 22);
+    design.font = String(data.get('font') || 'allure');
+    design.color = String(data.get('color') || C.pink);
+    design.width = Number(data.get('width')) || 120;
+    form.style.setProperty('--tube', design.color);
+    tintStudio();
+    setPlace(String(data.get('place') || 'showroom'));
+    rebuildDesign({
+      restrike: before.font !== design.font || before.color !== design.color,
+      resize: before.width !== design.width,
+    });
+  });
+  // ---------- Order: design, then your details, then sent ----------
+
+  const steps = Object.fromEntries([...form.querySelectorAll('[data-step]')].map((el) => [el.dataset.step, el]));
+  const status = document.getElementById('order-status');
+  let step = 'design';
+
+  function showStep(name) {
+    step = name;
+    for (const [key, el] of Object.entries(steps)) {
+      el.hidden = key !== name;
+      // The design stays enabled when hidden, so its choices still travel with the request.
+      if (key === 'details') el.disabled = key !== name;
+    }
+    form.scrollTop = 0;
+    status.textContent = '';
+    const focus = name === 'details' ? form.elements.name : name === 'sent' ? steps.sent.querySelector('h3') : form.elements.text;
+    focus?.focus({ preventScroll: true });
+  }
+
+  const chosen = (name) => form.querySelector(`input[name="${name}"]:checked`)?.nextElementSibling?.textContent.trim() ?? '';
+  function summary() {
+    const words = design.text.trim() || 'Your words';
+    return `“${words}” in ${chosen('font').toLowerCase()} lettering, ${chosen('color').toLowerCase()}, ${design.width} cm wide. Shown in: ${chosen('place').toLowerCase()}.`;
+  }
+
+  function complain(input, message) {
+    let note = input.parentElement.querySelector('.error');
+    if (!message) {
+      note?.remove();
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+      return true;
+    }
+    if (!note) {
+      note = document.createElement('span');
+      note.className = 'error';
+      note.id = `${input.name}-error`;
+      input.after(note);
+    }
+    note.textContent = message;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', note.id);
+    return false;
+  }
+
+  function validate() {
+    const { name, email } = form.elements;
+    const okName = complain(name, name.value.trim() ? '' : 'Add your name so we know who to reply to.');
+    const okEmail = complain(
+      email,
+      !email.value.trim() ? 'Add an email address we can reply to.' : email.validity.valid ? '' : 'That email address looks incomplete.',
+    );
+    if (!okName) name.focus();
+    else if (!okEmail) email.focus();
+    return okName && okEmail;
+  }
+  for (const field of [form.elements.name, form.elements.email]) field.addEventListener('input', () => complain(field, ''));
+
+  async function send() {
+    const data = new FormData(form);
+    data.set('design', summary());
+    const sentTitle = steps.sent.querySelector('h3');
+    const sentText = document.getElementById('order-sent');
+
+    if (SHOP.formEndpoint) {
+      const button = steps.details.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = 'Sending your request…';
+      try {
+        const response = await fetch(SHOP.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(String(response.status));
+        sentTitle.textContent = 'Request sent';
+        sentText.textContent = `We will reply to ${data.get('email')} with a drawing and a price.`;
+        showStep('sent');
+      } catch {
+        status.textContent = SHOP.email
+          ? `The request did not send. Check your connection and try again, or email ${SHOP.email}.`
+          : 'The request did not send. Check your connection and try again.';
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (SHOP.email) {
+      const lines = [
+        `Sign: ${summary()}`,
+        `Hangs: ${data.get('location')}`,
+        `Name: ${data.get('name')}`,
+        `Email: ${data.get('email')}`,
+        data.get('phone') ? `Phone: ${data.get('phone')}` : '',
+        data.get('notes') ? `Notes: ${data.get('notes')}` : '',
+      ].filter(Boolean);
+      window.location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent('Neon sign quote request')}&body=${encodeURIComponent(lines.join('\n'))}`;
+      sentTitle.textContent = 'One more step';
+      sentText.textContent = 'Your email app has opened with the request filled in. Attach your logo there if you have one, and press send.';
+      showStep('sent');
+      return;
+    }
+
+    status.textContent = 'This form is not connected yet. Add the shop email or a form address to SHOP at the top of src/main.js.';
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (step === 'design') {
+      document.getElementById('order-summary').textContent = summary();
+      showStep('details');
+    } else if (step === 'details' && validate()) {
+      send();
+    }
+  });
+  for (const back of form.querySelectorAll('[data-back]')) back.addEventListener('click', () => showStep('design'));
+  form.style.setProperty('--tube', design.color);
+  tintStudio();
+  showSize();
+}
+
+// ---------- After the walk: how it works, recent work, contact ----------
+
+const howSteps = document.querySelector('.how-steps');
+const railLit = howSteps?.querySelector('.rail-lit');
+const howItems = howSteps ? [...howSteps.querySelectorAll('li')] : [];
+let lastScroll = -1;
+/** The tube fills as the section passes the middle of the screen, lighting each step it reaches. */
+function updateHow() {
+  if (!howSteps || window.scrollY === lastScroll) return;
+  lastScroll = window.scrollY;
+  const box = howSteps.getBoundingClientRect();
+  if (box.bottom < -200 || box.top > window.innerHeight + 200) return;
+  const reach = THREE.MathUtils.clamp((window.innerHeight * 0.6 - box.top) / box.height, 0, 1);
+  railLit.style.strokeDashoffset = String(1 - reach);
+  for (const li of howItems) li.classList.toggle('is-lit', reach * box.height > li.offsetTop + 30);
+}
+
+// A photo switches on when it is properly in view.
+const seen = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) entry.target.classList.toggle('is-lit', entry.intersectionRatio > 0.55);
+  },
+  { threshold: [0, 0.55, 1] },
+);
+for (const tile of document.querySelectorAll('.work-grid li')) seen.observe(tile);
+
+const contact = document.getElementById('foot-contact');
+if (contact) {
+  const rows = [
+    SHOP.email && ['a', SHOP.email, `mailto:${SHOP.email}`],
+    SHOP.phone && ['a', SHOP.phone, `tel:${SHOP.phone.replace(/[^+\d]/g, '')}`],
+    SHOP.instagram && ['a', `@${SHOP.instagram}`, `https://instagram.com/${SHOP.instagram}`],
+    SHOP.city && ['span', SHOP.city],
+  ].filter(Boolean);
+  if (!rows.length) rows.push(['span', 'Contact details to come']);
+  for (const [tag, text, href] of rows) {
+    const li = document.createElement('li');
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (href) el.href = href;
+    li.append(el);
+    contact.append(li);
+  }
+}
+
+// ---------- Loop ----------
+
+const lenis = reduceMotion ? null : new Lenis({ lerp: 0.11 });
+
+// Draw only when something on screen changed: scroll, pointer, a tube flickering, a lamp fading.
+let lastSignature = '';
+let settle = 0;
+function frame(time) {
+  lenis?.raf(time);
+  station = readStation();
+  if (!touched && station > 0.2) setPower(true);
+  wake();
+  updatePanels();
+  placeCamera();
+  updateHow();
+  const moving = updateRoomLight();
+  const signature = [
+    station.toFixed(4),
+    pointer.sx.toFixed(3),
+    pointer.sy.toFixed(3),
+    dark.v.toFixed(3),
+    signs.reduce((n, s) => n + (s.version ?? 0), 0),
+    moving > 0.01 ? time : 0,
+    placeName,
+    studio.signY.toFixed(3),
+    signs[signs.length - 1].group.scale.x.toFixed(3),
+    canvas.width,
+    canvas.height,
+  ].join('|');
+  if (signature !== lastSignature) settle = 4;
+  lastSignature = signature;
+  if (settle > 0) {
+    settle -= 1;
+    const started = performance.now();
+    room.composer.render();
+    room.pace(performance.now() - started, time);
+  }
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', room.resize);
+room.resize();
+requestAnimationFrame(frame);
+
+// A tired tube now and then.
+if (!reduceMotion) {
+  setInterval(() => {
+    if (document.hidden) return;
+    signs[Math.round(station)]?.hiccup();
+  }, 6500);
+}
+
+// For checks from the console.
+window.__dekart = { setPower, setPlace, signs, sets, room, get station() { return station; } };
