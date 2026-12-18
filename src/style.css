@@ -918,8 +918,6 @@ html:not(.js) .panel::before {
 }
 .rail-lit {
   stroke: url(#rail-colours);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
   filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.55)) drop-shadow(0 0 16px rgba(255, 120, 200, 0.55));
 }
 .how ol {

@@ -861,7 +861,7 @@ if (contactForm) {
 // ---------- After the walk: how it works, recent work, contact ----------
 
 const howSteps = document.querySelector('.how-steps');
-const railLit = howSteps?.querySelector('.rail-lit');
+const railReach = howSteps?.querySelector('#rail-reach rect');
 const howItems = howSteps ? [...howSteps.querySelectorAll('li')] : [];
 let lastScroll = -1;
 /** The tube fills as the section passes the middle of the screen, lighting each step it reaches. */
@@ -871,7 +871,9 @@ function updateHow() {
   const box = howSteps.getBoundingClientRect();
   if (box.bottom < -200 || box.top > window.innerHeight + 200) return;
   const reach = THREE.MathUtils.clamp((window.innerHeight * 0.6 - box.top) / box.height, 0, 1);
-  railLit.style.strokeDashoffset = String(1 - reach);
+  // The lit tube is uncovered from the top down, in the rail's own 1000-unit height, so it ends
+  // exactly where the section does however tall the steps are on this screen.
+  railReach.setAttribute('height', String(reach > 0 ? 40 + reach * 1000 + (reach >= 1 ? 60 : 0) : 0));
   for (const li of howItems) li.classList.toggle('is-lit', reach * box.height > li.offsetTop + 30);
 }
 
