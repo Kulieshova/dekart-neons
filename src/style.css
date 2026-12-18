@@ -1168,6 +1168,40 @@ html:not(.js) .panel::before {
   color: var(--chalk);
   text-underline-offset: 3px;
 }
+/* The networks, as a row of marks that light up like a tube under the pointer. */
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.7rem 0 0.5rem -0.6rem;
+}
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--chalk);
+  transition: color 0.25s, filter 0.3s;
+}
+.socials svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: currentColor;
+}
+.socials a.wide {
+  width: auto;
+  padding: 0 0.6rem;
+}
+.socials a.wide svg {
+  width: 3.5rem;
+  height: auto;
+}
+@media (hover: hover) {
+  .socials a:hover {
+    color: #ffd9ea;
+    filter: drop-shadow(0 0 6px var(--pink)) drop-shadow(0 0 14px rgba(255, 42, 138, 0.7));
+  }
+}
 .foot .rocker {
   margin: 0;
 }
