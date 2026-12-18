@@ -218,7 +218,8 @@ export function heartStroke(size = 1) {
 
 /**
  * Small pictures a sign can carry beside its words, each as a few tube runs in a square one unit
- * wide and centred on zero: a cocktail glass, a crescent moon with a star, a steaming cup.
+ * wide and centred on zero: a cocktail glass, a crescent moon with a star, a house with a heart
+ * in it (the heart is its last run, so it can be lit in another colour).
  */
 export function pictureStrokes(name) {
   const arcOf = (cx, cy, rx, ry, from, to, steps = 18) =>
@@ -248,14 +249,17 @@ export function pictureStrokes(name) {
       star(0.3, 0.2, 0.17),
     ];
   }
-  // 'cup'
-  const steam = (x) => Array.from({ length: 9 }, (_, i) => [x + 0.05 * Math.sin((i / 8) * Math.PI * 2), 0.26 + (i / 8) * 0.24]);
+  // 'home': a roof with eaves, the walls, and a heart inside.
+  const heart = Array.from({ length: 33 }, (_, i) => {
+    const t = (i / 32) * Math.PI * 2 + Math.PI;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    return [(x / 32) * 0.34, (y / 32) * 0.34 - 0.14];
+  }).slice(1, -1); // the small gap a real tube has where it starts and ends
   return [
-    [[-0.3, 0.14], [-0.27, -0.16], [-0.12, -0.34], [0.12, -0.34], [0.27, -0.16], [0.3, 0.14], [-0.3, 0.14]], // the cup
-    arcOf(0.29, -0.06, 0.17, 0.13, 80, -80, 12), // its handle
-    [[-0.42, -0.45], [0.42, -0.45]], // the saucer
-    steam(-0.1),
-    steam(0.1),
+    [[-0.46, 0.06], [0, 0.48], [0.46, 0.06]],
+    [[-0.33, 0.14], [-0.33, -0.46], [0.33, -0.46], [0.33, 0.14]],
+    heart,
   ];
 }
 

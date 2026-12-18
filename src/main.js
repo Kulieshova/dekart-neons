@@ -129,12 +129,12 @@ const SAMPLES = {
       textPart('big', 'allure', 2.3, C.pink, { y: -0.72, x: 0.55, radius: 0.03 }),
     ],
     home: () => [
-      textPart('stay a', 'felix', 1.05, C.blush, { y: 0.44, x: -0.75, radius: 0.032 }),
-      textPart('while', 'allure', 2.0, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
+      sizedPart('home sweet', 'felix', 2.7, C.blush, { y: 0.46, x: -0.45, radius: 0.032 }),
+      sizedPart('home', 'allure', 2.7, C.violet, { y: -0.66, x: 0.4, radius: 0.03 }),
     ],
   },
   pl: {
-    // "open till morning", "together forever", "colourful dreams" (the Polish goodnight), "it's good here"
+    // "open till morning", "together forever", "colourful dreams" (the Polish goodnight), "home sweet home"
     bar: () => [
       sizedPart('otwarte', 'osmotron', 3.1, C.blush, { y: 0.28, radius: 0.03, tracking: 0.06 }),
       sizedPart('do rana', 'allure', 3.3, C.amber, { y: -0.72, x: 0.4, radius: 0.03 }),
@@ -149,12 +149,12 @@ const SAMPLES = {
       sizedPart('snów', 'allure', 3.0, C.pink, { y: -0.7, x: 0.5, radius: 0.03 }),
     ],
     home: () => [
-      sizedPart('tu jest', 'felix', 2.5, C.blush, { y: 0.44, x: -0.75, radius: 0.032 }),
-      sizedPart('dobrze', 'allure', 3.7, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
+      sizedPart('dom słodki', 'felix', 2.7, C.blush, { y: 0.46, x: -0.45, radius: 0.032 }),
+      sizedPart('dom', 'allure', 2.2, C.violet, { y: -0.66, x: 0.4, radius: 0.03 }),
     ],
   },
   uk: {
-    // "open till morning", "together forever", "colourful dreams", "it's cosy here"
+    // "open till morning", "together forever", "colourful dreams", "home, dear home"
     bar: () => [
       sizedPart('ВІДЧИНЕНО', 'osmotron', 3.5, C.blush, { y: 0.3, radius: 0.03 }),
       sizedPart('до ранку', 'allure', 3.2, C.amber, { y: -0.62, x: 0.35, radius: 0.03 }),
@@ -169,17 +169,17 @@ const SAMPLES = {
       sizedPart('снів', 'allure', 2.6, C.pink, { y: -0.62, x: 0.5, radius: 0.032 }),
     ],
     home: () => [
-      sizedPart('тут', 'felix', 1.5, C.blush, { y: 0.46, x: -0.95, radius: 0.032 }),
-      sizedPart('затишно', 'allure', 3.8, C.violet, { y: -0.56, x: 0.3, radius: 0.03 }),
+      sizedPart('дім милий', 'felix', 2.7, C.blush, { y: 0.46, x: -0.45, radius: 0.032 }),
+      sizedPart('дім', 'allure', 2.1, C.violet, { y: -0.6, x: 0.4, radius: 0.03 }),
     ],
   },
 }[lang];
 
 /**
- * A sample sign with a small picture beside its words. The picture goes in the first free spot:
+ * A sample sign with a small picture beside its words (see pictureStrokes). The picture goes in the first free spot:
  * right of the first line, else left of the last, else out past the right end.
  */
-function withPicture(make, name, color, size = 0.8) {
+function withPicture(make, name, color, size = 0.8, accent = null) {
   return () => {
     const parts = make();
     const lines = parts.map((part) => {
@@ -202,7 +202,10 @@ function withPicture(make, name, color, size = 0.8) {
     const [x, y] = spots.find(free) ?? spots[2];
     const radius = 0.026 * thick();
     const strokes = pictureStrokes(name).map((stroke) => densify(stroke.map(([px, py]) => [px * size, py * size]), radius * 2.5));
+    // With an accent colour, the picture's last run (the heart in the house) is a tube of its own.
+    const inner = accent ? strokes.pop() : null;
     parts.push({ letters: [strokes], width: size, color, x, y, radius, power: 0.5 });
+    if (inner) parts.push({ letters: [[inner]], width: size, color: accent, x, y, radius, power: 0.3 });
     return parts;
   };
 }
@@ -216,7 +219,7 @@ const signDefs = [
   withPicture(SAMPLES.bar, 'glass', C.blush),
   SAMPLES.wedding, // already carries a heart
   withPicture(SAMPLES.kids, 'moon', C.yellow, 0.9),
-  withPicture(SAMPLES.home, 'cup', C.amber),
+  withPicture(SAMPLES.home, 'home', C.blush, 0.95, C.red),
 ];
 
 // The rooms are drawn at roughly this scale, which is what turns a width in centimetres into a sign.
