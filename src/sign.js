@@ -284,7 +284,8 @@ export function densify(points, step) {
 
 /**
  * The acrylic board a sign is mounted on, and how it is fixed to the wall.
- * `shape` is 'contour' (cut a couple of centimetres around the tubes) or 'rect'; `finish` is
+ * `shape` is 'contour' (a smooth outline a couple of centimetres out), 'tight' (cut close to the
+ * tubes) or 'rect'; `finish` is
  * 'clear', 'black' or 'white'; `mount` is 'standoffs', 'wires' or 'stand'. Returns a group to
  * add to the sign's own group; `group.userData.glow(level)` lights a clear board's cut edge.
  */
@@ -308,7 +309,7 @@ export function buildBoard(parts, { shape = 'contour', finish = 'clear', mount =
   const group = new THREE.Group();
   if (!strokes.length) return group;
 
-  const margin = shape === 'rect' ? 0.17 : 0.08;
+  const margin = shape === 'rect' ? 0.17 : shape === 'tight' ? 0.04 : 0.08;
   const w = maxX - minX + margin * 2;
   const h = maxY - minY + margin * 2;
   const cx = (minX + maxX) / 2;

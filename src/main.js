@@ -37,7 +37,20 @@ const TUBES = [C.white, C.blush, C.yellow, C.orange, C.red, C.pink, C.violet, C.
 // The shop's details. Fill these in and the footer and the quote form start using them.
 // `formEndpoint` is a form service address that accepts a POST (Formspree, Web3Forms, your own);
 // without one, requests open the customer's email app addressed to `email`.
-const SHOP = { email: '', phone: '', instagram: '', city: '', allegro: 'https://allegro.pl/uzytkownik/DEK-ART', formEndpoint: '' };
+const SHOP = {
+  email: 'slavdekart@gmail.com',
+  phone: '+48 692 841 085',
+  city: 'Wejherowo',
+  formEndpoint: '',
+  // Where else the workshop is, in the order the footer lists them.
+  links: [
+    ['Instagram', 'https://www.instagram.com/dekart.neony/'],
+    ['TikTok', 'https://www.tiktok.com/@oleksiikulieshov'],
+    ['Facebook', 'https://www.facebook.com/people/Dek-Art-Neony-i-Reklama/100064206515602/'],
+    ['Allegro', 'https://allegro.pl/uzytkownik/DEK-ART'],
+    ['LinkedIn', 'https://www.linkedin.com/in/oleksii-kulieshov-3910b8132'],
+  ],
+};
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('room');
@@ -873,22 +886,21 @@ for (const tile of document.querySelectorAll('.work-grid li')) seen.observe(tile
 
 const contact = document.getElementById('foot-contact');
 if (contact) {
-  const rows = [
-    SHOP.email && ['a', SHOP.email, `mailto:${SHOP.email}`],
-    SHOP.phone && ['a', SHOP.phone, `tel:${SHOP.phone.replace(/[^+\d]/g, '')}`],
-    SHOP.instagram && ['a', `@${SHOP.instagram}`, `https://instagram.com/${SHOP.instagram}`],
-    SHOP.allegro && ['a', 'Allegro: DEK-ART', SHOP.allegro],
-    SHOP.city && ['span', SHOP.city],
-  ].filter(Boolean);
-  if (!rows.length) rows.push(['span', t('contactSoon')]);
-  for (const [tag, text, href] of rows) {
+  const outside = (text, href) => Object.assign(document.createElement('a'), { textContent: text, href, target: '_blank', rel: 'noopener' });
+  const direct = () => [
+    Object.assign(document.createElement('a'), { textContent: SHOP.phone, href: `tel:${SHOP.phone.replace(/[^+\d]/g, '')}` }),
+    Object.assign(document.createElement('a'), { textContent: SHOP.email, href: `mailto:${SHOP.email}` }),
+  ];
+  const rows = [...direct(), ...SHOP.links.map(([name, href]) => outside(name, href)), Object.assign(document.createElement('span'), { textContent: SHOP.city })];
+  for (const el of rows) {
     const li = document.createElement('li');
-    const el = document.createElement(tag);
-    el.textContent = text;
-    if (href) el.href = href;
     li.append(el);
     contact.append(li);
   }
+  // The same phone and email sit beside the contact form, and the gallery points to the social pages.
+  document.getElementById('contact-direct')?.append(...direct());
+  const more = document.getElementById('work-more');
+  if (more) for (const name of ['Instagram', 'TikTok']) more.append(' ', outside(name, SHOP.links.find(([n]) => n === name)[1]));
 }
 
 // ---------- Loop ----------
