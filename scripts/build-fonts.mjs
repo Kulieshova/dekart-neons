@@ -216,6 +216,28 @@ function addUkrainian(glyphs, key) {
   for (const ch of SHRUNK) glyphs[ch] = place(CAPS[ch.toUpperCase()], 480 / 700);
 }
 
+// ---------- Redrawn letters ----------
+// The script's capital D reads badly as a tube: its stem starts in mid-air inside the bowl and
+// its foot is a sharp kink. This one is the same letter in the same space, as one bend of glass:
+// down the stem from where it meets the top of the bowl, a small round loop at the foot, then
+// right along the base, up and over the bowl, and a short curl to finish on the left.
+const REDRAWN = {
+  allure: {
+    D: {
+      a: 1033,
+      s: [
+        [
+          [588, 676], [560, 604], [520, 504], [472, 384], [422, 262], [372, 142], [330, 44],
+          [292, -14], [238, -38], [188, -16], [172, 40], [200, 94], [264, 104], [342, 70],
+          [452, 26], [582, 6], [722, 16], [850, 70], [950, 168], [1010, 288], [1030, 410],
+          [1006, 520], [942, 610], [842, 670], [712, 700], [572, 706], [432, 690], [302, 650],
+          [192, 580], [116, 490], [88, 400], [104, 332], [150, 296], [202, 300],
+        ],
+      ],
+    },
+  },
+};
+
 for (const [key, file] of Object.entries(FONTS)) {
   const xml = readFileSync(join(src, file), 'utf8');
   const name = (xml.match(/font-family="([^"]+)"/) || [])[1] || key;
@@ -229,6 +251,7 @@ for (const [key, file] of Object.entries(FONTS)) {
     if ([...ch].length !== 1) continue;
     glyphs[ch] = { a: Math.round(+(attr('horiz-adv-x') ?? defAdv)), s: strokes(attr('d') || '') };
   }
+  Object.assign(glyphs, REDRAWN[key]);
   addPolish(glyphs);
   addUkrainian(glyphs, key);
   writeFileSync(join(out, `${key}.json`), JSON.stringify({ name, glyphs }));

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dekart Neons | Custom neon signs</title>
-    <meta name="description" content="Custom neon signs for shopfronts, bars, weddings and homes, made to your design." />
+    <meta name="description" content="Custom LED neon signs for shopfronts, bars, weddings and homes, designed and made in our workshop in Wejherowo, Poland." />
     <meta name="theme-color" content="#07060d" />
     <link rel="alternate" hreflang="en" href="/" vite-ignore />
     <link rel="alternate" hreflang="pl" href="/pl/" vite-ignore />
@@ -52,9 +52,7 @@
         <div class="panel">
           <p class="count" data-i18n="heroLabel">Custom neon signs</p>
           <h1><span class="line"><span data-i18n="heroA">Say it</span></span> <span class="line"><span data-i18n="heroB">in light.</span></span></h1>
-          <p class="lede" data-i18n="lede">
-            Custom neon signs for shopfronts, bars, weddings and homes, made to your design.
-          </p>
+          <p class="lede" data-i18n="lede">Custom LED neon signs for shopfronts, bars, weddings and homes, designed and made in our workshop in Wejherowo, Poland.</p>
           <button class="rocker" type="button" role="switch" aria-checked="false" data-switch>
             <span class="rocker-plate" aria-hidden="true"><span class="rocker-key"></span></span>
             <span class="rocker-label">
@@ -167,7 +165,8 @@
             <fieldset class="field">
               <legend data-i18n="fieldShape">Board shape</legend>
               <div class="choices">
-                <label><input type="radio" name="shape" value="contour" checked /><span data-i18n="shapeContour">Cut to shape</span></label>
+                <label><input type="radio" name="shape" value="contour" checked /><span data-i18n="shapeContour">Smooth contour</span></label>
+                <label><input type="radio" name="shape" value="tight" /><span data-i18n="shapeTight">Cut to shape</span></label>
                 <label><input type="radio" name="shape" value="rect" /><span data-i18n="shapeRect">Rectangle</span></label>
               </div>
             </fieldset>
@@ -256,9 +255,10 @@
                   <stop offset="0.68" stop-color="#ffa58f" />
                   <stop offset="1" stop-color="#ffd2b0" />
                 </linearGradient>
+                <clipPath id="rail-reach"><rect x="-140" y="-40" width="340" height="0" /></clipPath>
               </defs>
               <path class="rail-glass" d="M30 0 C30 70 12 110 12 180 S48 290 48 370 S12 480 12 560 S48 670 48 750 S30 900 30 1000" />
-              <path class="rail-lit" pathLength="1" d="M30 0 C30 70 12 110 12 180 S48 290 48 370 S12 480 12 560 S48 670 48 750 S30 900 30 1000" />
+              <path class="rail-lit" clip-path="url(#rail-reach)" d="M30 0 C30 70 12 110 12 180 S48 290 48 370 S12 480 12 560 S48 670 48 750 S30 900 30 1000" />
             </svg>
             <ol>
               <li style="--c: #ff2a8a">
@@ -269,19 +269,37 @@
               <li style="--c: #ff6f8f">
                 <span class="num" aria-hidden="true">2</span>
                 <h3 data-i18n="step2">We draw it up</h3>
-                <p data-i18n="step2Text">You get a drawing with sizes and colours to approve.</p>
+                <p data-i18n="step2Text">You get a free drawing to scale, with sizes and colours. Nothing is made until you approve it.</p>
               </li>
               <li style="--c: #ffa58f">
                 <span class="num" aria-hidden="true">3</span>
                 <h3 data-i18n="step3">We make it</h3>
-                <p data-i18n="step3Text">Your sign is built to the drawing you approved.</p>
+                <p data-i18n="step3Text">Your sign is built by hand in our workshop in Wejherowo, from the LED strip to the finished piece.</p>
               </li>
               <li style="--c: #ffd2b0">
                 <span class="num" aria-hidden="true">4</span>
                 <h3 data-i18n="step4">It arrives ready to switch on</h3>
-                <p data-i18n="step4Text">Delivered to you, with what you need to hang it.</p>
+                <p data-i18n="step4Text">Sent within 10 working days of your approval, anywhere in Poland, with everything needed to hang it.</p>
               </li>
             </ol>
+          </div>
+        </section>
+
+        <section class="kit" id="kit">
+          <h2 data-i18n="kitTitle">Every sign comes with</h2>
+          <div class="kit-body">
+            <ul class="kit-list">
+              <li data-i18n="kit1">A free design to approve before anything is made</li>
+              <li data-i18n="kit2">A power supply with its cable</li>
+              <li data-i18n="kit3">A dimmer with a remote control</li>
+              <li data-i18n="kit4">A mounting kit, with the holes already made</li>
+            </ul>
+            <dl class="kit-facts">
+              <div><dt data-i18n="factVolt">Voltage</dt><dd data-i18n="factVoltV">Safe 12 V</dd></div>
+              <div><dt data-i18n="factSeal">Protection</dt><dd>IP67</dd></div>
+              <div><dt data-i18n="factBack">Backing</dt><dd data-i18n="factBackV">Clear acrylic</dd></div>
+              <div><dt data-i18n="factLife">LED life</dt><dd data-i18n="factLifeV">Up to 30,000 hours</dd></div>
+            </dl>
           </div>
         </section>
 
@@ -302,6 +320,7 @@
             <li><img src="/work/dobrze-ze-jestes.webp" alt="A white neon sign reading Dobrze że jesteś with a heart, reflected in a dark floor" width="1000" height="750" loading="lazy" /><span class="tag" data-i18n="tagHome">For home</span></li>
             <li><img src="/work/kapsel.webp" alt="A hair salon with a neon sign on its reception desk and another on a green wall" width="810" height="1080" loading="lazy" /><span class="tag" data-i18n="tagSalon">Beauty salon</span></li>
           </ul>
+          <p class="work-more" id="work-more"><span data-i18n="workMore">More of our work, and videos from the workshop:</span></p>
         </section>
 
         <section class="contact" id="contact">
@@ -309,6 +328,7 @@
             <p class="count" data-i18n="contactLabel">Contact</p>
             <h2 data-i18n="contactTitle">Have a logo or an idea?</h2>
             <p data-i18n="contactText">Tell us what you have in mind. We reply with a drawing and a price, and nothing is made until you approve it.</p>
+            <p class="contact-direct" id="contact-direct"></p>
           </div>
           <form class="intake" id="contact-form" novalidate>
             <div class="pair">

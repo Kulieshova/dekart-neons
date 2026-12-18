@@ -918,8 +918,6 @@ html:not(.js) .panel::before {
 }
 .rail-lit {
   stroke: url(#rail-colours);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
   filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.55)) drop-shadow(0 0 16px rgba(255, 120, 200, 0.55));
 }
 .how ol {
@@ -1006,6 +1004,64 @@ html:not(.js) .panel::before {
   color: var(--dim);
   font-size: 0.62rem;
   backdrop-filter: blur(8px);
+}
+
+/* What every sign comes with: the kit on the left, four facts on the right. */
+.kit {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: clamp(3rem, 8vh, 6rem) var(--pad);
+  max-width: 82rem;
+  margin: 0 auto;
+  border-top: 1px solid var(--line);
+}
+.kit-body {
+  display: grid;
+  gap: 2.4rem;
+}
+.kit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.kit-list li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  font: italic 400 clamp(1.4rem, 2vw, 1.9rem) / 1.2 var(--display);
+}
+.kit-list li:first-child {
+  border-top: 1px solid var(--line);
+}
+.kit-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+.kit-facts dt {
+  font: 500 0.68rem var(--text);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.kit-facts dd {
+  margin: 0.4rem 0 0;
+}
+.work-more,
+.contact-direct {
+  margin: 1.6rem 0 0;
+  color: var(--dim);
+}
+.work-more a,
+.contact-direct a {
+  color: var(--chalk);
+  text-underline-offset: 4px;
+  margin-right: 1.2rem;
+}
+.contact-direct a {
+  display: inline-block;
 }
 
 /* Contact: a plain form for a logo, a sketch, or anything the designer does not cover. */
@@ -1112,6 +1168,40 @@ html:not(.js) .panel::before {
   color: var(--chalk);
   text-underline-offset: 3px;
 }
+/* The networks, as a row of marks that light up like a tube under the pointer. */
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.7rem 0 0.5rem -0.6rem;
+}
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--chalk);
+  transition: color 0.25s, filter 0.3s;
+}
+.socials svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: currentColor;
+}
+.socials a.wide {
+  width: auto;
+  padding: 0 0.6rem;
+}
+.socials a.wide svg {
+  width: 3.5rem;
+  height: auto;
+}
+@media (hover: hover) {
+  .socials a:hover {
+    color: #ffd9ea;
+    filter: drop-shadow(0 0 6px var(--pink)) drop-shadow(0 0 14px rgba(255, 42, 138, 0.7));
+  }
+}
 .foot .rocker {
   margin: 0;
 }
@@ -1196,8 +1286,12 @@ html:not(.js) .panel::before {
     columns: 2;
   }
   .contact,
+  .kit,
   .intake .pair {
     grid-template-columns: 1fr;
+  }
+  .kit-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .foot-row {
     grid-template-columns: 1fr;

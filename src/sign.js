@@ -217,6 +217,53 @@ export function heartStroke(size = 1) {
 }
 
 /**
+ * Small pictures a sign can carry beside its words, each as a few tube runs in a square one unit
+ * wide and centred on zero: a cocktail glass, a crescent moon with a star, a house with a heart
+ * in it (the heart is its last run, so it can be lit in another colour).
+ */
+export function pictureStrokes(name) {
+  const arcOf = (cx, cy, rx, ry, from, to, steps = 18) =>
+    Array.from({ length: steps + 1 }, (_, i) => {
+      const a = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
+      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+    });
+  if (name === 'glass') {
+    return [
+      [[-0.42, 0.45], [0.42, 0.45], [0, -0.06], [-0.42, 0.45]], // the bowl
+      [[0, -0.06], [0, -0.43]], // the stem
+      [[-0.24, -0.46], [0.24, -0.46]], // the foot
+      arcOf(0.1, 0.27, 0.075, 0.075, 0, 360, 14), // an olive
+      [[0.34, 0.62], [0.16, 0.33]], // on its stick
+    ];
+  }
+  if (name === 'moon') {
+    const star = (cx, cy, r) =>
+      Array.from({ length: 11 }, (_, i) => {
+        const a = (Math.PI / 2) + (i * Math.PI) / 5;
+        const rr = i % 2 ? r * 0.42 : r;
+        return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
+      });
+    return [
+      // The crescent: the outer edge round the left, then the inner edge back.
+      [...arcOf(-0.05, 0, 0.42, 0.42, 55, 305, 22), ...arcOf(0.13, 0, 0.36, 0.36, 250, 110, 18), [-0.05 + 0.42 * Math.cos((55 * Math.PI) / 180), 0.42 * Math.sin((55 * Math.PI) / 180)]],
+      star(0.3, 0.2, 0.17),
+    ];
+  }
+  // 'home': a roof with eaves, the walls, and a heart inside.
+  const heart = Array.from({ length: 33 }, (_, i) => {
+    const t = (i / 32) * Math.PI * 2 + Math.PI;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    return [(x / 32) * 0.34, (y / 32) * 0.34 - 0.14];
+  }).slice(1, -1); // the small gap a real tube has where it starts and ends
+  return [
+    [[-0.46, 0.06], [0, 0.48], [0.46, 0.06]],
+    [[-0.33, 0.14], [-0.33, -0.46], [0.33, -0.46], [0.33, 0.14]],
+    heart,
+  ];
+}
+
+/**
  * Read an SVG file's shapes as tube runs. Every outline in the drawing, filled or stroked,
  * becomes one run of points; the whole drawing is centred and scaled so its width is 1, with y
  * pointing up. Each run keeps the colour it was drawn in. Text that was not converted to outlines
@@ -284,7 +331,8 @@ export function densify(points, step) {
 
 /**
  * The acrylic board a sign is mounted on, and how it is fixed to the wall.
- * `shape` is 'contour' (cut a couple of centimetres around the tubes) or 'rect'; `finish` is
+ * `shape` is 'contour' (a smooth outline a couple of centimetres out), 'tight' (cut close to the
+ * tubes) or 'rect'; `finish` is
  * 'clear', 'black' or 'white'; `mount` is 'standoffs', 'wires' or 'stand'. Returns a group to
  * add to the sign's own group; `group.userData.glow(level)` lights a clear board's cut edge.
  */
@@ -308,7 +356,7 @@ export function buildBoard(parts, { shape = 'contour', finish = 'clear', mount =
   const group = new THREE.Group();
   if (!strokes.length) return group;
 
-  const margin = shape === 'rect' ? 0.17 : 0.08;
+  const margin = shape === 'rect' ? 0.17 : shape === 'tight' ? 0.04 : 0.08;
   const w = maxX - minX + margin * 2;
   const h = maxY - minY + margin * 2;
   const cx = (minX + maxX) / 2;
