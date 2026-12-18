@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import Lenis from 'lenis';
-import { createRoom } from './room.js';
-import { NeonSign, layoutText, heartStroke } from './sign.js';
+import { createRoom, FLOOR_Y } from './room.js';
+import { NeonSign, layoutText, heartStroke, svgStrokes, densify, buildBoard } from './sign.js';
 import { buildBar, buildWedding, buildKidsRoom, buildLivingRoom, buildShowroomEnds } from './sets.js';
 import allure from './fonts/allure.json';
 import felix from './fonts/felix.json';
@@ -24,12 +24,20 @@ const C = {
   lime: '#9dff3a',
   violet: '#9a63ff',
   red: '#ff3d24',
+  white: '#ffffff',
+  yellow: '#ffe81a',
+  orange: '#ff7a1a',
+  sky: '#2ec4ff',
+  navy: '#2447e0',
+  green: '#22e04a',
 };
+// The ten tube colours the shop offers, in the order of its colour chart.
+const TUBES = [C.white, C.blush, C.yellow, C.orange, C.red, C.pink, C.violet, C.sky, C.navy, C.green];
 
 // The shop's details. Fill these in and the footer and the quote form start using them.
 // `formEndpoint` is a form service address that accepts a POST (Formspree, Web3Forms, your own);
 // without one, requests open the customer's email app addressed to `email`.
-const SHOP = { email: '', phone: '', instagram: '', city: '', formEndpoint: '' };
+const SHOP = { email: '', phone: '', instagram: '', city: '', allegro: 'https://allegro.pl/uzytkownik/DEK-ART', formEndpoint: '' };
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('room');
@@ -81,7 +89,7 @@ const heart = (x, y) => ({ letters: [[heartStroke(0.62)]], width: 0.6, color: C.
 const SAMPLES = {
   en: {
     bar: () => [
-      textPart('open', 'osmotron', 0.86, C.cyan, { y: 0.28, radius: 0.03, tracking: 0.06 }),
+      textPart('open', 'osmotron', 0.86, C.blush, { y: 0.28, radius: 0.03, tracking: 0.06 }),
       textPart('late', 'allure', 1.75, C.amber, { y: -0.72, x: 0.5, radius: 0.03 }),
     ],
     wedding: () => [
@@ -90,18 +98,18 @@ const SAMPLES = {
       heart(1.95, 0.36),
     ],
     kids: () => [
-      textPart('dream', 'felix', 1.15, C.lime, { y: 0.42, x: -0.6, radius: 0.032 }),
+      textPart('dream', 'felix', 1.15, C.blush, { y: 0.42, x: -0.6, radius: 0.032 }),
       textPart('big', 'allure', 2.3, C.pink, { y: -0.72, x: 0.55, radius: 0.03 }),
     ],
     home: () => [
-      textPart('stay a', 'felix', 1.05, C.amber, { y: 0.44, x: -0.75, radius: 0.032 }),
+      textPart('stay a', 'felix', 1.05, C.blush, { y: 0.44, x: -0.75, radius: 0.032 }),
       textPart('while', 'allure', 2.0, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
     ],
   },
   pl: {
     // "open till morning", "together forever", "colourful dreams" (the Polish goodnight), "it's good here"
     bar: () => [
-      sizedPart('otwarte', 'osmotron', 3.1, C.cyan, { y: 0.28, radius: 0.03, tracking: 0.06 }),
+      sizedPart('otwarte', 'osmotron', 3.1, C.blush, { y: 0.28, radius: 0.03, tracking: 0.06 }),
       sizedPart('do rana', 'allure', 3.3, C.amber, { y: -0.72, x: 0.4, radius: 0.03 }),
     ],
     wedding: () => [
@@ -110,18 +118,18 @@ const SAMPLES = {
       heart(1.55, 0.4),
     ],
     kids: () => [
-      sizedPart('kolorowych', 'felix', 3.4, C.lime, { y: 0.58, x: -0.3, radius: 0.03 }),
+      sizedPart('kolorowych', 'felix', 3.4, C.blush, { y: 0.58, x: -0.3, radius: 0.03 }),
       sizedPart('snów', 'allure', 3.0, C.pink, { y: -0.7, x: 0.5, radius: 0.03 }),
     ],
     home: () => [
-      sizedPart('tu jest', 'felix', 2.5, C.amber, { y: 0.44, x: -0.75, radius: 0.032 }),
+      sizedPart('tu jest', 'felix', 2.5, C.blush, { y: 0.44, x: -0.75, radius: 0.032 }),
       sizedPart('dobrze', 'allure', 3.7, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
     ],
   },
   uk: {
     // "open till morning", "together forever", "colourful dreams", "it's cosy here"
     bar: () => [
-      sizedPart('ВІДЧИНЕНО', 'osmotron', 3.5, C.cyan, { y: 0.3, radius: 0.03 }),
+      sizedPart('ВІДЧИНЕНО', 'osmotron', 3.5, C.blush, { y: 0.3, radius: 0.03 }),
       sizedPart('до ранку', 'allure', 3.2, C.amber, { y: -0.62, x: 0.35, radius: 0.03 }),
     ],
     wedding: () => [
@@ -130,11 +138,11 @@ const SAMPLES = {
       heart(1.45, 0.48),
     ],
     kids: () => [
-      sizedPart('кольорових', 'felix', 3.5, C.lime, { y: 0.5, x: -0.3, radius: 0.03 }),
+      sizedPart('кольорових', 'felix', 3.5, C.blush, { y: 0.5, x: -0.3, radius: 0.03 }),
       sizedPart('снів', 'allure', 2.6, C.pink, { y: -0.62, x: 0.5, radius: 0.032 }),
     ],
     home: () => [
-      sizedPart('тут', 'felix', 1.5, C.amber, { y: 0.46, x: -0.95, radius: 0.032 }),
+      sizedPart('тут', 'felix', 1.5, C.blush, { y: 0.46, x: -0.95, radius: 0.032 }),
       sizedPart('затишно', 'allure', 3.8, C.violet, { y: -0.56, x: 0.3, radius: 0.03 }),
     ],
   },
@@ -154,9 +162,54 @@ const signDefs = [
 
 // The rooms are drawn at roughly this scale, which is what turns a width in centimetres into a sign.
 const CM_PER_UNIT = 35;
-const design = { text: PAGE[lang].words, font: 'allure', color: C.pink, width: 120, height: 0 };
+// `logo` holds an uploaded drawing (see svgStrokes); while it is set, the sign shows it instead of words.
+const design = { text: PAGE[lang].words, font: 'allure', color: C.pink, width: 120, shown: 120, height: 0, logo: null, logoColors: true, backing: 'clear', shape: 'contour', mount: 'standoffs' };
+
+/** The tube colour nearest to a colour in a drawing. Black and greys have no tube; they take the chosen colour. */
+function nearestTube(hex) {
+  const c = new THREE.Color(hex);
+  const hsl = c.getHSL({ h: 0, s: 0, l: 0 });
+  if (hsl.s < 0.18 || hsl.l < 0.12) return hsl.l > 0.7 ? C.white : null;
+  let best = null;
+  let bestD = Infinity;
+  for (const tube of TUBES) {
+    const t = new THREE.Color(tube);
+    const d = (t.r - c.r) ** 2 + (t.g - c.g) ** 2 + (t.b - c.b) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = tube;
+    }
+  }
+  return best;
+}
+
+/** The uploaded drawing as sign parts: one part per tube colour, each outline a tube of its own. */
+function logoParts() {
+  const { runs, aspect } = design.logo;
+  // The chosen width, unless the drawing is so tall it would leave the wall.
+  const target = Math.min(design.width / CM_PER_UNIT, 2.4 * aspect);
+  design.shown = Math.round(target * CM_PER_UNIT);
+  const radius = THREE.MathUtils.clamp(0.03 * Math.pow(target / 3.4, 0.45), 0.017, 0.036) * thick();
+  const byColor = new Map();
+  for (const run of runs) {
+    const color = (design.logoColors && run.tube) || design.color;
+    const stroke = densify(run.points.map(([x, y]) => [x * target, y * target]), radius * 2.5);
+    if (!byColor.has(color)) byColor.set(color, []);
+    byColor.get(color).push(stroke);
+  }
+  design.height = (target / aspect) * CM_PER_UNIT;
+  const share = Math.max(0.4, 1 / byColor.size);
+  return [...byColor].map(([color, strokes]) => {
+    // A busy drawing is struck in a couple of dozen groups rather than hundreds of separate tubes.
+    const per = Math.ceil(strokes.length / 24);
+    const letters = [];
+    for (let i = 0; i < strokes.length; i += per) letters.push(strokes.slice(i, i + per));
+    return { letters, width: target, color, radius, power: share };
+  });
+}
 
 function designParts() {
+  if (design.logo) return logoParts();
   const text = design.text.trim() || PAGE[lang].words;
   // Lay the words out once to learn their proportions, then again at the width that was asked for.
   const probe = layoutText(text, FONTS[design.font], 1);
@@ -176,6 +229,7 @@ function designParts() {
   rule.radius = part.radius;
   bottom = rule.letters[0][0][0][1] - 0.03;
   design.height = (top - bottom) * CM_PER_UNIT;
+  design.shown = design.width;
 
   // Hang it by its middle, so every size and lettering sits at the same height on the wall.
   const middle = (top + bottom) / 2;
@@ -183,6 +237,14 @@ function designParts() {
   return [part, rule];
 }
 signDefs.push(designParts);
+
+/** Hang the customer's sign on the backing board and fixings they chose. */
+function dressDesign(sign, parts) {
+  const board = buildBoard(parts, { shape: design.shape, finish: design.backing, mount: design.mount, color: design.color });
+  sign.group.add(board);
+  sign.onApply = board.userData.glow;
+  board.userData.glow?.(sign.level);
+}
 
 const sets = SETS.map((build, i) => {
   const group = new THREE.Group();
@@ -204,6 +266,7 @@ const signs = signDefs.map((def, i) => {
   scene.add(sign.group);
   return sign;
 });
+dressDesign(signs[signs.length - 1], designParts());
 
 // A fixed pool of real lights, lent to the signs on either side of the camera. The count never
 // changes, so the materials never recompile and six signs cost the same to shade as two.
@@ -217,6 +280,22 @@ const pool = Array.from({ length: POOL }, () => {
 // standing in for the glow a lit sign throws back into its room.
 const fill = new THREE.PointLight(0xffffff, 0, 16, 1.6);
 scene.add(fill);
+// And one hangs at the nearest sign and throws real shadows down into its room, the way the
+// tubes would: the sofa shades its own seat, the table shades the rug.
+const caster = new THREE.SpotLight(0xffffff, 0, 16, 1.2, 0.8, 1.2);
+caster.castShadow = true;
+caster.shadow.mapSize.set(1024, 1024);
+caster.shadow.camera.near = 0.3;
+caster.shadow.camera.far = 16;
+caster.shadow.bias = -0.0012;
+caster.shadow.normalBias = 0.03;
+caster.shadow.radius = 5;
+scene.add(caster, caster.target);
+// The gloss floor cannot take a shadow itself, so a clear sheet just above it does.
+const shade = new THREE.Mesh(new THREE.PlaneGeometry(SPACING, 14), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.6 }));
+shade.rotation.x = -Math.PI / 2;
+shade.receiveShadow = true;
+scene.add(shade);
 const fillColor = new THREE.Color();
 
 function updateRoomLight() {
@@ -246,7 +325,14 @@ function updateRoomLight() {
   }
   fillColor.multiplyScalar(1 / Math.max(1, signs[near].letters.length));
   fill.color.lerp(fillColor, 0.12);
-  fill.intensity = sets[near].isRoom ? 22 : 8;
+  fill.intensity = sets[near].isRoom ? 5 : 6;
+  const glowing = signs[near].level;
+  caster.color.copy(fill.color);
+  caster.intensity = sets[near].isRoom ? 48 * glowing : 0;
+  caster.position.set(near * SPACING, sets[near].signY + 0.5, 1.1);
+  caster.target.position.set(near * SPACING, FLOOR_Y, 3.4);
+  shade.position.set(near * SPACING, FLOOR_Y + 0.004, 7);
+  scene.environmentIntensity = 0.06 * glowing;
   // It walks with the camera so the side walls are lit as they slide past, but keeps its
   // distance from them: right up against glossy tile it would burn a white hole.
   const fx = THREE.MathUtils.clamp(camera.position.x, near * SPACING - 3.3, near * SPACING + 3.3);
@@ -387,7 +473,7 @@ function placeCamera() {
   pointer.sy += (pointer.y - pointer.sy) * 0.05;
 
   // Haze is set by how far back the camera sits, so a phone gets the same glow as a wide screen.
-  scene.fog.density = 0.3 / dist;
+  scene.fog.density = 0.2 / dist;
   camera.position.set(x - arc * 1.6 + pointer.sx * 0.45, lookY + 0.25 - pointer.sy * 0.2, dist);
   look.set(x + arc * 1.2, lookY, 0);
   camera.lookAt(look);
@@ -456,6 +542,70 @@ function setPlace(name) {
   }
 }
 
+// ---------- Sending a request (the designer's and the contact form's) ----------
+
+/** Show or clear the note under a field that needs fixing. */
+function complain(input, message) {
+  let note = input.parentElement.querySelector('.error');
+  if (!message) {
+    note?.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    return true;
+  }
+  if (!note) {
+    note = document.createElement('span');
+    note.className = 'error';
+    note.id = `${input.form.id}-${input.name}-error`;
+    input.after(note);
+  }
+  note.textContent = message;
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', note.id);
+  return false;
+}
+
+/** A request needs a name and an email that looks like one. */
+function validate(form) {
+  const { name, email } = form.elements;
+  const okName = complain(name, name.value.trim() ? '' : t('needName'));
+  const okEmail = complain(
+    email,
+    !email.value.trim() ? t('needEmail') : email.validity.valid ? '' : t('badEmail'),
+  );
+  if (!okName) name.focus();
+  else if (!okEmail) email.focus();
+  return okName && okEmail;
+}
+
+/**
+ * Send a request the way the shop is set up: to its form service, or else by opening the
+ * customer's email app with `lines` written in. `done(title, text)` shows the thank-you.
+ */
+async function deliver({ data, lines, status, button, done }) {
+  if (SHOP.formEndpoint) {
+    button.disabled = true;
+    status.textContent = t('sending');
+    try {
+      const response = await fetch(SHOP.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(String(response.status));
+      status.textContent = '';
+      done(t('sentTitle'), t('sentText', { email: data.get('email') }));
+    } catch {
+      status.textContent = SHOP.email ? t('failedEmail', { email: SHOP.email }) : t('failed');
+    } finally {
+      button.disabled = false;
+    }
+    return;
+  }
+  if (SHOP.email) {
+    window.location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
+    done(t('mailTitle'), t('mailText'));
+    return;
+  }
+  status.textContent = t('unconnected');
+}
+
 const form = document.getElementById('designer');
 let rebuildTimer = 0;
 function rebuildDesign({ restrike = false, resize = false } = {}) {
@@ -464,7 +614,9 @@ function rebuildDesign({ restrike = false, resize = false } = {}) {
     const sign = signs[signs.length - 1];
     const wasLit = sign.lit;
     const before = sign.width;
-    sign.build(designParts());
+    const parts = designParts();
+    sign.build(parts);
+    dressDesign(sign, parts);
     if (wasLit) {
       if (restrike && !reduceMotion) sign.strike();
       else sign.setAll(1);
@@ -482,18 +634,21 @@ function showSize() {
   if (!sizeOut) return;
   const inches = (cm) => Math.round(cm / 2.54);
   const h = Math.round(design.height);
-  sizeOut.textContent = t('size', { w: design.width, h, wi: inches(design.width), hi: inches(h) });
+  sizeOut.textContent = t('size', { w: design.shown, h, wi: inches(design.shown), hi: inches(h) });
 }
 if (form) {
   form.addEventListener('input', (e) => {
     // Only the design choices rebuild the sign; typing your name should not.
-    if (!['text', 'font', 'color', 'width', 'place'].includes(e.target.name)) return;
+    if (!['text', 'font', 'color', 'width', 'place', 'backing', 'shape', 'mount'].includes(e.target.name)) return;
     const data = new FormData(form);
     const before = { ...design };
     design.text = String(data.get('text') || '').slice(0, 22);
     design.font = String(data.get('font') || 'allure');
     design.color = String(data.get('color') || C.pink);
     design.width = Number(data.get('width')) || 120;
+    design.backing = String(data.get('backing') || 'clear');
+    design.shape = String(data.get('shape') || 'contour');
+    design.mount = String(data.get('mount') || 'standoffs');
     form.style.setProperty('--tube', design.color);
     tintStudio();
     setPlace(String(data.get('place') || 'showroom'));
@@ -502,6 +657,79 @@ if (form) {
       resize: before.width !== design.width,
     });
   });
+  // ---------- The shop's catalogue of forty letterings ----------
+
+  // The preview has four letterings of its own; a catalogue number picks the nearest of them,
+  // and the number itself travels with the request.
+  const catalog = document.getElementById('catalog');
+  const catalogPick = form.elements.catalog;
+  const WIDE = new Set([33, 34, 40]);
+  const CLEAN = new Set([24, 25, 26, 27, 28, 29, 30, 31, 35, 36, 37, 38]);
+  for (let n = 1; n <= 40; n++) catalogPick.append(new Option(String(n), String(n)));
+  document.getElementById('catalog-open').addEventListener('click', () => catalog.showModal());
+  catalogPick.addEventListener('change', () => {
+    const n = Number(catalogPick.value);
+    document.getElementById('catalog-chosen').textContent = n ? t('catalogChosen', { n }) : '';
+    if (!n) return;
+    const font = WIDE.has(n) ? 'osmotron' : CLEAN.has(n) ? 'readability' : 'allure';
+    const radio = form.querySelector(`input[name="font"][value="${font}"]`);
+    radio.checked = true;
+    radio.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  // ---------- A logo instead of words ----------
+
+  const logoInput = form.elements.logo;
+  const logoNote = document.getElementById('logo-note');
+  const logoClear = document.getElementById('logo-clear');
+  const logoOwn = document.getElementById('logo-own');
+  function showLogo() {
+    const has = Boolean(design.logo);
+    form.classList.toggle('has-logo', has);
+    logoClear.hidden = !has;
+    logoOwn.hidden = !(has && design.logo.colours > 1);
+    // Words and lettering do not apply to a drawing.
+    form.elements.text.disabled = has;
+    for (const radio of form.querySelectorAll('input[name="font"]')) radio.disabled = has;
+    document.getElementById('logo-name').textContent = has ? design.logo.name : '';
+  }
+  logoInput.addEventListener('change', async () => {
+    const file = logoInput.files[0];
+    if (!file) return;
+    logoNote.textContent = '';
+    if (file.size > 1_000_000) {
+      logoNote.textContent = t('logoBig');
+      logoInput.value = '';
+      return;
+    }
+    let drawing = null;
+    try {
+      drawing = await svgStrokes(await file.text());
+    } catch {
+      drawing = null;
+    }
+    if (!drawing) {
+      logoNote.textContent = t('logoEmpty');
+      logoInput.value = '';
+      return;
+    }
+    for (const run of drawing.runs) run.tube = run.color ? nearestTube(run.color) : null;
+    design.logo = { ...drawing, name: file.name, colours: new Set(drawing.runs.map((run) => run.tube)).size };
+    showLogo();
+    rebuildDesign({ restrike: true });
+  });
+  logoClear.addEventListener('click', () => {
+    design.logo = null;
+    logoInput.value = '';
+    logoNote.textContent = '';
+    showLogo();
+    rebuildDesign({ restrike: true });
+  });
+  form.elements.logoColors.addEventListener('change', (e) => {
+    design.logoColors = e.target.checked;
+    rebuildDesign({ restrike: true });
+  });
+
   // ---------- Order: design, then your details, then sent ----------
 
   const steps = Object.fromEntries([...form.querySelectorAll('[data-step]')].map((el) => [el.dataset.step, el]));
@@ -523,92 +751,49 @@ if (form) {
 
   const chosen = (name) => form.querySelector(`input[name="${name}"]:checked`)?.nextElementSibling?.textContent.trim() ?? '';
   function summary() {
+    const board = t('summaryBoard', { backing: chosen('backing').toLowerCase(), shape: chosen('shape').toLowerCase(), mount: chosen('mount').toLowerCase() });
+    if (design.logo) {
+      const own = design.logoColors && design.logo.colours > 1;
+      return t('summaryLogo', { name: design.logo.name, color: own ? t('ownColours') : chosen('color').toLowerCase(), w: design.shown, place: chosen('place').toLowerCase() }) + board;
+    }
     const words = design.text.trim() || PAGE[lang].words;
-    return t('summary', {
-      words,
-      font: chosen('font').toLowerCase(),
-      color: chosen('color').toLowerCase(),
-      w: design.width,
-      place: chosen('place').toLowerCase(),
-    });
-  }
-
-  function complain(input, message) {
-    let note = input.parentElement.querySelector('.error');
-    if (!message) {
-      note?.remove();
-      input.removeAttribute('aria-invalid');
-      input.removeAttribute('aria-describedby');
-      return true;
-    }
-    if (!note) {
-      note = document.createElement('span');
-      note.className = 'error';
-      note.id = `${input.name}-error`;
-      input.after(note);
-    }
-    note.textContent = message;
-    input.setAttribute('aria-invalid', 'true');
-    input.setAttribute('aria-describedby', note.id);
-    return false;
-  }
-
-  function validate() {
-    const { name, email } = form.elements;
-    const okName = complain(name, name.value.trim() ? '' : t('needName'));
-    const okEmail = complain(
-      email,
-      !email.value.trim() ? t('needEmail') : email.validity.valid ? '' : t('badEmail'),
+    const number = form.elements.catalog.value;
+    return (
+      t('summary', {
+        words,
+        font: chosen('font').toLowerCase(),
+        color: chosen('color').toLowerCase(),
+        w: design.width,
+        place: chosen('place').toLowerCase(),
+      }) +
+      (number ? t('summaryCatalog', { n: number }) : '') +
+      board
     );
-    if (!okName) name.focus();
-    else if (!okEmail) email.focus();
-    return okName && okEmail;
   }
+
   for (const field of [form.elements.name, form.elements.email]) field.addEventListener('input', () => complain(field, ''));
 
-  async function send() {
+  function send() {
     const data = new FormData(form);
     data.set('design', summary());
-    const sentTitle = steps.sent.querySelector('h3');
-    const sentText = document.getElementById('order-sent');
-
-    if (SHOP.formEndpoint) {
-      const button = steps.details.querySelector('button[type="submit"]');
-      button.disabled = true;
-      status.textContent = t('sending');
-      try {
-        const response = await fetch(SHOP.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error(String(response.status));
-        sentTitle.textContent = t('sentTitle');
-        sentText.textContent = t('sentText', { email: data.get('email') });
-        showStep('sent');
-      } catch {
-        status.textContent = SHOP.email
-          ? t('failedEmail', { email: SHOP.email })
-          : t('failed');
-      } finally {
-        button.disabled = false;
-      }
-      return;
-    }
-
-    if (SHOP.email) {
-      const lines = [
+    deliver({
+      data,
+      status,
+      button: steps.details.querySelector('button[type="submit"]'),
+      lines: [
         `${t('mailSign')}: ${summary()}`,
         `${t('mailHangs')}: ${chosen('location')}`,
         `${t('mailName')}: ${data.get('name')}`,
         `${t('mailEmail')}: ${data.get('email')}`,
         data.get('phone') ? `${t('mailPhone')}: ${data.get('phone')}` : '',
         data.get('notes') ? `${t('mailNotes')}: ${data.get('notes')}` : '',
-      ].filter(Boolean);
-      window.location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(lines.join('\n'))}`;
-      sentTitle.textContent = t('mailTitle');
-      sentText.textContent = t('mailText');
-      showStep('sent');
-      return;
-    }
-
-    status.textContent = t('unconnected');
+      ],
+      done(title, text) {
+        steps.sent.querySelector('h3').textContent = title;
+        document.getElementById('order-sent').textContent = text;
+        showStep('sent');
+      },
+    });
   }
 
   form.addEventListener('submit', (e) => {
@@ -616,7 +801,7 @@ if (form) {
     if (step === 'design') {
       document.getElementById('order-summary').textContent = summary();
       showStep('details');
-    } else if (step === 'details' && validate()) {
+    } else if (step === 'details' && validate(form)) {
       send();
     }
   });
@@ -624,6 +809,40 @@ if (form) {
   form.style.setProperty('--tube', design.color);
   tintStudio();
   showSize();
+}
+
+// ---------- Contact: for a logo, a sketch, or anything the designer does not cover ----------
+
+const contactForm = document.getElementById('contact-form');
+if (contactForm) {
+  const sent = document.getElementById('contact-sent');
+  for (const field of [contactForm.elements.name, contactForm.elements.email]) field.addEventListener('input', () => complain(field, ''));
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validate(contactForm)) return;
+    const data = new FormData(contactForm);
+    const about = contactForm.querySelector('input[name="about"]:checked')?.nextElementSibling?.textContent.trim() ?? '';
+    deliver({
+      data,
+      status: document.getElementById('contact-status'),
+      button: contactForm.querySelector('button[type="submit"]'),
+      lines: [
+        `${t('mailAbout')}: ${about}`,
+        data.get('message') ? `${t('mailIdea')}: ${data.get('message')}` : '',
+        data.get('when') ? `${t('mailWhen')}: ${data.get('when')}` : '',
+        `${t('mailName')}: ${data.get('name')}`,
+        `${t('mailEmail')}: ${data.get('email')}`,
+        data.get('phone') ? `${t('mailPhone')}: ${data.get('phone')}` : '',
+      ],
+      done(title, text) {
+        sent.querySelector('h3').textContent = title;
+        sent.querySelector('p').textContent = text;
+        sent.hidden = false;
+        contactForm.classList.add('is-sent');
+        sent.querySelector('h3').focus();
+      },
+    });
+  });
 }
 
 // ---------- After the walk: how it works, recent work, contact ----------
@@ -658,6 +877,7 @@ if (contact) {
     SHOP.email && ['a', SHOP.email, `mailto:${SHOP.email}`],
     SHOP.phone && ['a', SHOP.phone, `tel:${SHOP.phone.replace(/[^+\d]/g, '')}`],
     SHOP.instagram && ['a', `@${SHOP.instagram}`, `https://instagram.com/${SHOP.instagram}`],
+    SHOP.allegro && ['a', 'Allegro: DEK-ART', SHOP.allegro],
     SHOP.city && ['span', SHOP.city],
   ].filter(Boolean);
   if (!rows.length) rows.push(['span', t('contactSoon')]);
