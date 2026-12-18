@@ -134,7 +134,7 @@ const SAMPLES = {
     ],
   },
   pl: {
-    // "open till morning", "together forever", "colourful dreams" (the Polish goodnight), "home sweet home"
+    // "open till morning", "together forever", "colourful dreams" (the Polish goodnight), "it's good here"
     bar: () => [
       sizedPart('otwarte', 'osmotron', 3.1, C.blush, { y: 0.28, radius: 0.03, tracking: 0.06 }),
       sizedPart('do rana', 'allure', 3.3, C.amber, { y: -0.72, x: 0.4, radius: 0.03 }),
@@ -149,8 +149,8 @@ const SAMPLES = {
       sizedPart('snów', 'allure', 3.0, C.pink, { y: -0.7, x: 0.5, radius: 0.03 }),
     ],
     home: () => [
-      sizedPart('dom słodki', 'felix', 2.7, C.blush, { y: 0.46, x: -0.45, radius: 0.032 }),
-      sizedPart('dom', 'allure', 2.2, C.violet, { y: -0.66, x: 0.4, radius: 0.03 }),
+      sizedPart('tu jest', 'felix', 2.5, C.blush, { y: 0.44, x: -0.75, radius: 0.032 }),
+      sizedPart('dobrze', 'allure', 3.7, C.violet, { y: -0.78, x: 0.35, radius: 0.03 }),
     ],
   },
   uk: {
