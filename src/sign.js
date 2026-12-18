@@ -217,6 +217,49 @@ export function heartStroke(size = 1) {
 }
 
 /**
+ * Small pictures a sign can carry beside its words, each as a few tube runs in a square one unit
+ * wide and centred on zero: a cocktail glass, a crescent moon with a star, a steaming cup.
+ */
+export function pictureStrokes(name) {
+  const arcOf = (cx, cy, rx, ry, from, to, steps = 18) =>
+    Array.from({ length: steps + 1 }, (_, i) => {
+      const a = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
+      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+    });
+  if (name === 'glass') {
+    return [
+      [[-0.42, 0.45], [0.42, 0.45], [0, -0.06], [-0.42, 0.45]], // the bowl
+      [[0, -0.06], [0, -0.43]], // the stem
+      [[-0.24, -0.46], [0.24, -0.46]], // the foot
+      arcOf(0.1, 0.27, 0.075, 0.075, 0, 360, 14), // an olive
+      [[0.34, 0.62], [0.16, 0.33]], // on its stick
+    ];
+  }
+  if (name === 'moon') {
+    const star = (cx, cy, r) =>
+      Array.from({ length: 11 }, (_, i) => {
+        const a = (Math.PI / 2) + (i * Math.PI) / 5;
+        const rr = i % 2 ? r * 0.42 : r;
+        return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
+      });
+    return [
+      // The crescent: the outer edge round the left, then the inner edge back.
+      [...arcOf(-0.05, 0, 0.42, 0.42, 55, 305, 22), ...arcOf(0.13, 0, 0.36, 0.36, 250, 110, 18), [-0.05 + 0.42 * Math.cos((55 * Math.PI) / 180), 0.42 * Math.sin((55 * Math.PI) / 180)]],
+      star(0.3, 0.2, 0.17),
+    ];
+  }
+  // 'cup'
+  const steam = (x) => Array.from({ length: 9 }, (_, i) => [x + 0.05 * Math.sin((i / 8) * Math.PI * 2), 0.26 + (i / 8) * 0.24]);
+  return [
+    [[-0.3, 0.14], [-0.27, -0.16], [-0.12, -0.34], [0.12, -0.34], [0.27, -0.16], [0.3, 0.14], [-0.3, 0.14]], // the cup
+    arcOf(0.29, -0.06, 0.17, 0.13, 80, -80, 12), // its handle
+    [[-0.42, -0.45], [0.42, -0.45]], // the saucer
+    steam(-0.1),
+    steam(0.1),
+  ];
+}
+
+/**
  * Read an SVG file's shapes as tube runs. Every outline in the drawing, filled or stroked,
  * becomes one run of points; the whole drawing is centred and scaled so its width is 1, with y
  * pointing up. Each run keeps the colour it was drawn in. Text that was not converted to outlines

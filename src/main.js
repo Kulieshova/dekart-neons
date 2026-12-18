@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { createRoom, FLOOR_Y } from './room.js';
-import { NeonSign, layoutText, heartStroke, svgStrokes, densify, buildBoard } from './sign.js';
+import { NeonSign, layoutText, heartStroke, pictureStrokes, svgStrokes, densify, buildBoard } from './sign.js';
 import { buildBar, buildWedding, buildKidsRoom, buildLivingRoom, buildShowroomEnds } from './sets.js';
 import allure from './fonts/allure.json';
 import felix from './fonts/felix.json';
@@ -175,16 +175,48 @@ const SAMPLES = {
   },
 }[lang];
 
+/**
+ * A sample sign with a small picture beside its words. The picture goes in the first free spot:
+ * right of the first line, else left of the last, else out past the right end.
+ */
+function withPicture(make, name, color, size = 0.8) {
+  return () => {
+    const parts = make();
+    const lines = parts.map((part) => {
+      const points = part.letters.flat(2).map(([x, y]) => [x + (part.x ?? 0), y + (part.y ?? 0)]);
+      const xs = points.map((p) => p[0]);
+      const ys = points.map((p) => p[1]);
+      return { points, x0: Math.min(...xs), x1: Math.max(...xs), y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+    });
+    const all = lines.flatMap((line) => line.points);
+    const reach = size / 2 + 0.12;
+    const free = ([x, y]) => !all.some(([px, py]) => Math.abs(px - x) < reach && Math.abs(py - y) < reach);
+    const first = lines[0];
+    const last = lines[lines.length - 1];
+    const right = Math.max(...lines.map((line) => line.x1));
+    const spots = [
+      [first.x1 + reach + 0.1, first.y],
+      [last.x0 - reach - 0.1, last.y],
+      [right + reach + 0.1, (first.y + last.y) / 2],
+    ];
+    const [x, y] = spots.find(free) ?? spots[2];
+    const radius = 0.026 * thick();
+    const strokes = pictureStrokes(name).map((stroke) => densify(stroke.map(([px, py]) => [px * size, py * size]), radius * 2.5));
+    parts.push({ letters: [strokes], width: size, color, x, y, radius, power: 0.5 });
+    return parts;
+  };
+}
+
 const signDefs = [
   // 0: the shop's own sign
   () => [
     textPart('Dekart', 'allure', 2.3, C.pink, { y: 0.05, radius: 0.034, power: 1.25 }),
     textPart('NEONS', 'osmotron', 0.36, C.blue, { y: -0.7, x: 0.9, tracking: 0.45, radius: 0.03, power: 0.5 }),
   ],
-  SAMPLES.bar,
-  SAMPLES.wedding,
-  SAMPLES.kids,
-  SAMPLES.home,
+  withPicture(SAMPLES.bar, 'glass', C.blush),
+  SAMPLES.wedding, // already carries a heart
+  withPicture(SAMPLES.kids, 'moon', C.yellow, 0.9),
+  withPicture(SAMPLES.home, 'cup', C.amber),
 ];
 
 // The rooms are drawn at roughly this scale, which is what turns a width in centimetres into a sign.
@@ -293,6 +325,9 @@ const signs = signDefs.map((def, i) => {
   scene.add(sign.group);
   return sign;
 });
+// In the rooms the signs hang at four fifths of their drawn size: the camera still frames the same
+// stretch of wall, so the sign sits in the room instead of filling it.
+signs.forEach((sign, i) => sets[i].isRoom && sign.group.scale.setScalar(0.8));
 dressDesign(signs[signs.length - 1], designParts());
 
 // A fixed pool of real lights, lent to the signs on either side of the camera. The count never
@@ -470,7 +505,8 @@ function framing(i) {
   const studioRoom = inRoom && atStudio;
   const fill = portrait ? (inRoom ? 0.72 : 0.84) : i === 0 ? 0.46 : studioRoom ? 0.36 : 0.4;
   // The designer frames a fixed stretch of wall, so a bigger size looks bigger and a short word does not zoom in.
-  const dist = Math.max(5.2, room.distanceFor(atStudio ? 4.6 : Math.max(sign.width, 2.6), fill));
+  // A room frames at least 3.6 units of wall, so a narrow sign there does not pull the camera in close.
+  const dist = Math.max(5.2, room.distanceFor(atStudio ? 4.6 : Math.max(sign.width, inRoom ? 3.6 : 2.6), fill));
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const visibleW = 2 * dist * Math.tan(vfov / 2) * camera.aspect;
   const visibleH = 2 * dist * Math.tan(vfov / 2);
