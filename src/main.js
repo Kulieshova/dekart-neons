@@ -975,6 +975,50 @@ if (contact) {
 
 const lenis = reduceMotion ? null : new Lenis({ lerp: 0.11 });
 
+// ---------- Settling ----------
+// When the scrolling stops part-way through the walk, the page carries on by itself to the nearest
+// resting place: a room with its sign framed and its words fully in view. A short nudge away from
+// a room is taken as "next", so one flick moves on a room; past the designer the page scrolls freely.
+if (lenis) {
+  const rests = () => chapters.map((el, i) => (i === 0 ? 0 : i === chapters.length - 1 ? el.offsetTop : el.offsetTop + el.offsetHeight * 0.16));
+  const glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  let from = 0; // the resting place last settled on
+  let gliding = false;
+  let timer = 0;
+  function settleScroll() {
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+    const points = rests();
+    const last = points.length - 1;
+    if (y > points[last] + vh * 0.3) return;
+    const moved = y - points[from];
+    let to = from;
+    if (Math.abs(moved) > vh * 0.14) {
+      // Onward in the direction of travel: the resting place on that side nearest to where we are.
+      const ahead = points.map((p, i) => i).filter((i) => (moved > 0 ? points[i] > points[from] : points[i] < points[from]));
+      if (ahead.length) to = ahead.reduce((best, i) => (Math.abs(points[i] - y) < Math.abs(points[best] - y) ? i : best));
+      else if (moved > 0) return; // below the last room there is nothing to settle on
+    }
+    from = to;
+    const distance = Math.abs(points[to] - y);
+    if (distance < 2) return;
+    gliding = true;
+    lenis.scrollTo(points[to], {
+      duration: Math.min(1.9, 0.85 + (distance / vh) * 0.45),
+      easing: glide,
+      onComplete: () => (gliding = false),
+    });
+  }
+  lenis.on('scroll', () => {
+    clearTimeout(timer);
+    if (!gliding) timer = setTimeout(settleScroll, 170);
+  });
+  // A hand on the wheel, the screen or the keys takes over at once.
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+    window.addEventListener(type, () => (gliding = false), { passive: true });
+  }
+}
+
 // Draw only when something on screen changed: scroll, pointer, a tube flickering, a lamp fading.
 let lastSignature = '';
 let settle = 0;
