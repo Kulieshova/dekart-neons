@@ -975,11 +975,88 @@ if (contact) {
 
 const lenis = reduceMotion ? null : new Lenis({ lerp: 0.11 });
 
+// ---------- Settling ----------
+// When the scrolling stops part-way through the walk, the page carries on by itself to the nearest
+// resting place: a room with its sign framed and its words fully in view. A short nudge away from
+// a room is taken as "next", so one flick moves on a room; past the designer the page scrolls freely.
+// A trackpad keeps sending tiny movements for a second after the fingers lift. Those neither count
+// as scrolling nor interrupt a glide; only a deliberate new scroll, touch or key press does.
+let watchSettle = () => {};
+if (lenis) {
+  const rests = () => chapters.map((el, i) => (i === 0 ? 0 : i === chapters.length - 1 ? el.offsetTop : el.offsetTop + el.offsetHeight * 0.16));
+  const glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  let from = 0; // the resting place last settled on
+  let gliding = false;
+  let busyUntil = 0; // real scrolling was seen until about now
+  let pressing = false; // a finger is on the screen
+  let stillSince = 0;
+  let checkedAt = -1; // the position last looked at, so a page at rest is not checked every frame
+
+  function settleScroll() {
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+    const points = rests();
+    const last = points.length - 1;
+    if (y > points[last] + vh * 0.3) return;
+    const moved = y - points[from];
+    let to = from;
+    if (Math.abs(moved) > vh * 0.14) {
+      // Onward in the direction of travel: the resting place on that side nearest to where we are.
+      const ahead = points.map((p, i) => i).filter((i) => (moved > 0 ? points[i] > points[from] : points[i] < points[from]));
+      if (ahead.length) to = ahead.reduce((best, i) => (Math.abs(points[i] - y) < Math.abs(points[best] - y) ? i : best));
+      else if (moved > 0) return; // below the last room there is nothing to settle on
+    }
+    from = to;
+    const distance = Math.abs(points[to] - y);
+    if (distance < 2) return;
+    gliding = true;
+    lenis.scrollTo(points[to], {
+      duration: Math.min(1.9, 0.85 + (distance / vh) * 0.45),
+      easing: glide,
+      lock: true,
+      onComplete: () => (gliding = false),
+    });
+  }
+  function takeOver() {
+    busyUntil = performance.now() + 160;
+    if (!gliding) return;
+    gliding = false;
+    lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+  }
+  window.addEventListener(
+    'wheel',
+    (event) => {
+      const size = Math.abs(event.deltaY);
+      if (size >= (gliding ? 14 : 4)) takeOver();
+    },
+    { passive: true },
+  );
+  window.addEventListener('touchstart', () => ((pressing = true), takeOver()), { passive: true });
+  for (const type of ['touchend', 'touchcancel']) window.addEventListener(type, () => ((pressing = false), (busyUntil = performance.now() + 160)), { passive: true });
+  window.addEventListener('keydown', (event) => ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key) && takeOver());
+
+  /** Called every frame: once the page has been still for a moment, settle it. */
+  watchSettle = (now) => {
+    const y = window.scrollY;
+    if (gliding || pressing || now < busyUntil || Math.abs(lenis.velocity) > 1.5 || y === checkedAt) {
+      stillSince = 0;
+      return;
+    }
+    if (!stillSince) stillSince = now;
+    else if (now - stillSince > 140) {
+      stillSince = 0;
+      checkedAt = y;
+      settleScroll();
+    }
+  };
+}
+
 // Draw only when something on screen changed: scroll, pointer, a tube flickering, a lamp fading.
 let lastSignature = '';
 let settle = 0;
 function frame(time) {
   lenis?.raf(time);
+  watchSettle(performance.now());
   station = readStation();
   if (!touched && station > 0.2) setPower(true);
   wake();
