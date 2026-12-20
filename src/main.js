@@ -225,7 +225,7 @@ const signDefs = [
 // The rooms are drawn at roughly this scale, which is what turns a width in centimetres into a sign.
 const CM_PER_UNIT = 35;
 // `logo` holds an uploaded drawing (see svgStrokes); while it is set, the sign shows it instead of words.
-const design = { text: PAGE[lang].words, font: 'allure', color: C.pink, width: 120, shown: 120, height: 0, logo: null, logoColors: true, backing: 'clear', shape: 'contour', mount: 'standoffs' };
+const design = { text: PAGE[lang].words, font: 'allure', color: C.pink, width: 120, shown: 120, height: 0, logo: null, logoColors: true, backing: 'clear', shape: 'contour', mount: 'standoffs', close: false };
 
 /** The tube colour nearest to a colour in a drawing. Black and greys have no tube; they take the chosen colour. */
 function nearestTube(hex) {
@@ -509,7 +509,9 @@ function framing(i) {
   const fill = portrait ? (inRoom ? 0.72 : 0.84) : i === 0 ? 0.46 : studioRoom ? 0.36 : 0.4;
   // The designer frames a fixed stretch of wall, so a bigger size looks bigger and a short word does not zoom in.
   // A room frames at least 3.6 units of wall, so a narrow sign there does not pull the camera in close.
-  const dist = Math.max(5.2, room.distanceFor(atStudio ? 4.6 : Math.max(sign.width, inRoom ? 3.6 : 2.6), fill));
+  // Close in, the sign itself fills about half the frame, beside the form.
+  const wall = atStudio ? THREE.MathUtils.lerp(4.6, Math.max(1.4, sign.width), closeness) : Math.max(sign.width, inRoom ? 3.6 : 2.6);
+  const dist = Math.max(atStudio ? 2.2 : 5.2, room.distanceFor(wall, atStudio ? THREE.MathUtils.lerp(fill, portrait ? 0.8 : 0.5, closeness) : fill));
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const visibleW = 2 * dist * Math.tan(vfov / 2) * camera.aspect;
   const visibleH = 2 * dist * Math.tan(vfov / 2);
@@ -518,13 +520,18 @@ function framing(i) {
     // Portrait: the sign sits in the upper part, text below. Landscape: a little above centre.
     // In a room the camera looks lower, so the furniture and floor stay in frame.
     // On a phone the designer's form fills the lower half, so its sign rides higher still.
-    lookY: sets[i].signY - visibleH * ((portrait ? (atStudio ? 0.3 : 0.2) : inRoom ? 0.2 : 0.13) + (sets[i].drop ?? 0)),
+    lookY: sets[i].signY - visibleH * ((portrait ? (atStudio ? 0.3 : 0.2) : inRoom ? 0.2 : 0.13) * (atStudio && !portrait ? 1 - closeness * 0.85 : 1) + (sets[i].drop ?? 0)),
     dist,
   };
 }
 
+// 0 = the designer shows its whole wall; 1 = it has stepped in close to the sign, which it does
+// while the board and fixings are being chosen. `closeness` eases towards `design.close`.
+let closeness = 0;
 const look = new THREE.Vector3();
 function placeCamera() {
+  closeness += ((design.close ? 1 : 0) - closeness) * 0.07;
+  if (Math.abs((design.close ? 1 : 0) - closeness) < 0.001) closeness = design.close ? 1 : 0;
   const i = Math.min(signs.length - 2, Math.floor(station));
   const t = station - i;
   const a = framing(i);
@@ -723,6 +730,53 @@ if (form) {
       resize: before.width !== design.width,
     });
   });
+  // ---------- Four steps: words, colour, board, room ----------
+
+  const tabs = [...form.querySelectorAll('.design-tabs [role="tab"]')];
+  const groups = [...form.querySelectorAll('.group')];
+  const next = document.getElementById('design-next');
+  function showTab(name, focus = false) {
+    for (const tab of tabs) {
+      const on = tab.dataset.tab === name;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      if (on && focus) tab.focus();
+    }
+    for (const group of groups) group.hidden = group.dataset.group !== name;
+    next.hidden = name === tabs[tabs.length - 1].dataset.tab;
+    // Standoffs and a board's edge are small things: step in close while they are being chosen.
+    design.close = name === 'board';
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => showTab(tab.dataset.tab));
+    tab.addEventListener('keydown', (event) => {
+      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      showTab(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true);
+    });
+  });
+  next.addEventListener('click', () => {
+    const at = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+    showTab(tabs[Math.min(tabs.length - 1, at + 1)].dataset.tab);
+  });
+
+  // Each lettering is shown as it is drawn: the word "Neon" in its own strokes above its name.
+  for (const radio of form.querySelectorAll('input[name="font"]')) {
+    const { letters, width } = layoutText(lang === 'uk' ? 'Неон' : 'Neon', FONTS[radio.value], 1);
+    const points = letters.flat(2);
+    const top = Math.max(...points.map((p) => p[1]));
+    const bottom = Math.min(...points.map((p) => p[1]));
+    const d = letters.flat().map((stroke) => 'M' + stroke.map(([x, y]) => `${(x + width / 2).toFixed(3)} ${(top - y).toFixed(3)}`).join('L')).join('');
+    radio.nextElementSibling.insertAdjacentHTML('afterbegin', `<svg viewBox="-0.03 -0.03 ${(width + 0.06).toFixed(3)} ${(top - bottom + 0.06).toFixed(3)}" aria-hidden="true"><path d="${d}"/></svg>`);
+  }
+
+  // The chosen tube colour is named beside its label.
+  const colorName = document.getElementById('color-name');
+  const nameColor = () => (colorName.textContent = form.querySelector('input[name="color"]:checked')?.nextElementSibling.textContent ?? '');
+  form.addEventListener('input', (event) => event.target.name === 'color' && nameColor());
+  nameColor();
+
   // ---------- The shop's catalogue of forty letterings ----------
 
   // The preview has four letterings of its own; a catalogue number picks the nearest of them,
@@ -1074,6 +1128,7 @@ function frame(time) {
     placeName,
     studio.signY.toFixed(3),
     signs[signs.length - 1].group.scale.x.toFixed(3),
+    closeness.toFixed(3),
     canvas.width,
     canvas.height,
   ].join('|');

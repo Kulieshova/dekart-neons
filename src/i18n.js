@@ -42,6 +42,11 @@ const PL = {
 
   designA: 'Teraz',
   designB: 'Twój',
+  tabWords: 'Napis',
+  tabColour: 'Kolor',
+  tabBoard: 'Podkład',
+  tabRoom: 'Wnętrze',
+  next: 'Dalej',
   fieldText: 'Jaki ma być napis?',
   logoUpload: 'Albo wgraj logo (SVG)',
   logoRemove: 'Usuń',
@@ -180,6 +185,11 @@ const UK = {
 
   designA: 'Тепер',
   designB: 'ваш',
+  tabWords: 'Напис',
+  tabColour: 'Колір',
+  tabBoard: 'Підкладка',
+  tabRoom: 'Інтер’єр',
+  next: 'Далі',
   fieldText: 'Що має бути написано?',
   logoUpload: 'Або завантажте логотип (SVG)',
   logoRemove: 'Прибрати',

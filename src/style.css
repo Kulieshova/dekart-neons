@@ -601,6 +601,101 @@ html:not(.js) .panel::before {
   min-height: 50px;
 }
 
+/* The design is made in four short steps, so every choice is on screen without scrolling the card. */
+.design-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.2rem;
+}
+.design-tabs button {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.2rem 0.7rem;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--dim);
+  font: 500 0.68rem var(--text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.design-tabs b {
+  font: italic 400 1.15rem var(--display);
+  letter-spacing: 0;
+}
+.design-tabs button[aria-selected='true'] {
+  color: var(--chalk);
+  border-color: var(--tube, var(--pink));
+}
+.design-tabs button:hover {
+  color: var(--chalk);
+}
+.group {
+  display: grid;
+  gap: inherit;
+  /* Every step takes the height of the tallest, so the card does not jump as you move between them. */
+  min-height: 15.5rem;
+  align-content: start;
+}
+.group[hidden] {
+  display: none;
+}
+.design-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+}
+.design-actions .button {
+  justify-content: center;
+  min-height: 50px;
+}
+.design-actions #design-next[hidden] + .button-solid {
+  grid-column: 1 / -1;
+}
+/* Letterings are shown as they are drawn, with the name underneath. */
+.choices.fonts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.designer .choices.fonts span {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 68px;
+  padding: 0.5rem 0.2rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.choices.fonts svg {
+  height: 26px;
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.choices.fonts path {
+  vector-effect: non-scaling-stroke;
+}
+.design-actions [hidden] {
+  display: none;
+}
+.field output {
+  margin-left: 0.5rem;
+  color: var(--chalk);
+}
+
 /* A logo instead of words: the upload sits under the text field, and switches it off while a drawing is shown. */
 .logo-row {
   display: flex;
@@ -1232,11 +1327,13 @@ html:not(.js) .panel::before {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-.designer .button-solid {
+.designer .design-actions,
+.designer .step[data-step='details'] .button-solid {
   position: sticky;
   bottom: 0;
   margin-bottom: 1.25rem;
   box-shadow: 0 -12px 16px rgba(7, 6, 13, 0.7), 0 1.25rem 0 rgba(7, 6, 13, 0.7);
+  background: rgba(7, 6, 13, 0.9);
 }
 .designer .sent {
   padding-bottom: 1.25rem;
@@ -1265,8 +1362,12 @@ html:not(.js) .panel::before {
     padding: 1rem 1rem 0;
     max-height: calc(100svh - 7rem);
   }
-  .designer .button-solid {
+  .designer .design-actions,
+  .designer .step[data-step='details'] .button-solid {
     margin-bottom: 1rem;
+  }
+  .group {
+    min-height: 0;
   }
   .designer .field {
     gap: 0.5rem;
@@ -1342,11 +1443,14 @@ html:not(.js) .panel::before {
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .designer .button-solid {
+  .designer .step[data-step='details'] .button-solid {
     margin: 0 -0.85rem;
     width: calc(100% + 1.7rem);
     border-radius: 0;
     box-shadow: 0 -14px 18px rgba(7, 6, 13, 0.75);
+  }
+  .group {
+    min-height: 0;
   }
   .designer .sent {
     padding-bottom: 0.85rem;
