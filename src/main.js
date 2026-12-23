@@ -702,8 +702,33 @@ function rebuildDesign({ restrike = false, resize = false } = {}) {
   }, 90);
 }
 
+// Guide prices in zł with VAT, by the sign's width in cm, from the workshop's own Allegro listings:
+// a 50 × 20 cm name for 350, a 60 × 40 cm word or simple logo for 460, a 140 × 60 cm logo for 1400.
+// Between them the price follows a straight line; past the last one it keeps the same slope.
+const PRICES = [
+  [50, 350],
+  [60, 460],
+  [140, 1400],
+];
+function guidePrice(width) {
+  let i = PRICES.findIndex(([w]) => w >= width);
+  if (i < 1) i = i === 0 ? 1 : PRICES.length - 1;
+  const [[w0, p0], [w1, p1]] = [PRICES[i - 1], PRICES[i]];
+  const from = Math.max(PRICES[0][1], p0 + ((p1 - p0) * (width - w0)) / (w1 - w0));
+  // The listings are starting prices for up to five letters; longer words and detailed logos take more tube.
+  const round = (zl) => Math.round(zl / 10) * 10;
+  return { low: round(from), high: round(from * 1.2) };
+}
+const zloty = new Intl.NumberFormat({ en: 'en-GB', pl: 'pl-PL', uk: 'uk-UA' }[lang], { maximumFractionDigits: 0 });
+const priceText = () => {
+  const { low, high } = guidePrice(design.shown);
+  return t('price', { low: zloty.format(low), high: zloty.format(high) });
+};
+
 const sizeOut = document.getElementById('design-size');
+const priceOut = document.getElementById('design-price');
 function showSize() {
+  if (priceOut) priceOut.textContent = priceText();
   if (!sizeOut) return;
   const inches = (cm) => Math.round(cm / 2.54);
   const h = Math.round(design.height);
@@ -902,6 +927,7 @@ if (form) {
       button: steps.details.querySelector('button[type="submit"]'),
       lines: [
         `${t('mailSign')}: ${summary()}`,
+        `${t('mailPrice')}: ${priceText()}`,
         `${t('mailHangs')}: ${chosen('location')}`,
         `${t('mailName')}: ${data.get('name')}`,
         `${t('mailEmail')}: ${data.get('email')}`,
@@ -919,7 +945,7 @@ if (form) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (step === 'design') {
-      document.getElementById('order-summary').textContent = summary();
+      document.getElementById('order-summary').textContent = `${summary()} ${t('summaryPrice', { price: priceText() })}`;
       showStep('details');
     } else if (step === 'details' && validate(form)) {
       send();
