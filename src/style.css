@@ -1639,3 +1639,312 @@ html:not(.js) .panel::before {
     transition: none;
   }
 }
+
+/* ---------- The laser page: the same house style, with an ember accent instead of the neon pink ---------- */
+
+.laser {
+  --pink: #ff8a3d;
+}
+.bar-link {
+  font: 500 0.72rem var(--text);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.bar-link:hover {
+  color: var(--chalk);
+}
+
+/* The hero: the machine fills the screen, the words sit over its left side. */
+.lz-hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+}
+#cut {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.no-webgl .lz-hero {
+  background: radial-gradient(ellipse at 70% 60%, #2a1a10, var(--night) 70%);
+}
+.lz-hero-text {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 6rem var(--pad) clamp(2.5rem, 8vh, 5.5rem);
+  max-width: 46rem;
+  pointer-events: none;
+}
+.lz-hero-text > * {
+  pointer-events: auto;
+}
+.lz-hero-text::before {
+  content: '';
+  position: absolute;
+  inset: 30% -20% 0 0;
+  background: radial-gradient(ellipse 80% 90% at 0% 100%, rgba(7, 6, 13, 0.85), rgba(7, 6, 13, 0.4) 55%, transparent 80%);
+  pointer-events: none;
+  z-index: -1;
+}
+.lz-hero h1 {
+  font-size: clamp(3.2rem, min(8vw, 13vh), 8rem);
+}
+.lz-hero .count {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.5rem;
+  font: 500 0.72rem var(--text);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.lz-hero .lede {
+  margin: 1.8rem 0 0;
+  max-width: 36ch;
+  color: var(--dim);
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+}
+.lz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 2rem;
+}
+.lz-hero .lede,
+.lz-actions,
+.readout {
+  transition: opacity 0.6s 0.3s, transform 0.8s 0.3s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.js .lz-hero:not(.is-here) .lede,
+.js .lz-hero:not(.is-here) .lz-actions,
+.js .lz-hero:not(.is-here) .readout {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.js .lz-hero.is-here .line > span {
+  transform: none;
+}
+
+/* What the machine is doing, as its controller would show it. */
+.readout {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.6rem 0 0;
+  font: 400 0.72rem 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.readout [data-what] {
+  min-width: 9ch;
+  color: var(--chalk);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.readout-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3dff7a;
+  box-shadow: 0 0 8px #3dff7a;
+}
+.readout[data-state='engrave'] .readout-dot,
+.readout[data-state='cut'] .readout-dot {
+  background: var(--pink);
+  box-shadow: 0 0 10px var(--pink);
+}
+
+/* What the workshop makes: four cards, each with one of his pieces. */
+.lz-make {
+  padding: clamp(5rem, 14vh, 10rem) var(--pad) clamp(3rem, 8vh, 6rem);
+  max-width: 82rem;
+  margin: 0 auto;
+}
+.lz-make ul {
+  list-style: none;
+  margin: clamp(2rem, 5vh, 3.5rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.6rem);
+}
+.lz-make li {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  padding-top: 1.2rem;
+  transition: opacity 0.7s, transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.js .lz-make li:not(.is-lit) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.lz-make li:nth-child(2) {
+  transition-delay: 0.08s;
+}
+.lz-make li:nth-child(3) {
+  transition-delay: 0.16s;
+}
+.lz-make li:nth-child(4) {
+  transition-delay: 0.24s;
+}
+.lz-make img,
+.lz-qr {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 1.3rem;
+  border: 1px solid var(--line);
+  background: #121019;
+}
+.lz-make p {
+  margin: 0.8rem 0 0;
+  color: var(--dim);
+}
+/* A frosted acrylic QR stand, drawn, for the business card. */
+.lz-qr {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 120%, rgba(255, 138, 61, 0.22), transparent 60%), #121019;
+}
+.lz-qr-plate {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  width: 46%;
+  padding: 1rem 0.9rem 0.8rem;
+  border: 1px solid rgba(244, 239, 233, 0.35);
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(160deg, rgba(244, 239, 233, 0.16), rgba(244, 239, 233, 0.04));
+  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: perspective(500px) rotateX(8deg);
+}
+.lz-qr-code {
+  width: 100%;
+  fill: var(--chalk);
+  color: var(--chalk);
+  opacity: 0.85;
+}
+.lz-qr-plate span {
+  font: 500 0.5rem var(--text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+/* From the idea to the door: four steps in a row, each numbered like the neon page's. */
+.lz-steps {
+  padding: clamp(4rem, 12vh, 9rem) var(--pad);
+  max-width: 82rem;
+  margin: 0 auto;
+  border-top: 1px solid var(--line);
+}
+.lz-steps ol {
+  list-style: none;
+  margin: clamp(2rem, 5vh, 3.5rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.4rem, 3vw, 2.6rem);
+}
+.lz-steps .num {
+  display: block;
+  margin-bottom: 1rem;
+  font: italic 400 3rem / 1 var(--display);
+  color: var(--pink);
+  text-shadow: 0 0 18px rgba(255, 138, 61, 0.55);
+}
+.lz-steps p {
+  margin: 0.8rem 0 0;
+  color: var(--dim);
+}
+
+/* The footer points back to the neon signs. */
+.lz-neon {
+  display: inline-flex;
+  gap: 0.7rem;
+  align-items: baseline;
+  font: italic 400 clamp(1.3rem, 1.8vw, 1.7rem) / 1.2 var(--display);
+  color: var(--chalk);
+  text-decoration: none;
+  transition: color 0.25s, text-shadow 0.3s;
+}
+.lz-neon:hover {
+  color: #ffe1ee;
+  text-shadow: 0 0 6px #ff2a8a, 0 0 24px rgba(255, 42, 138, 0.7);
+}
+
+@media (max-width: 860px) {
+  .lz-make ul,
+  .lz-steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .bar-link {
+    display: none;
+  }
+  .lz-hero-text {
+    justify-content: flex-start;
+    padding-top: 5.5rem;
+  }
+  .lz-hero-text::before {
+    inset: 0 -20% 45% 0;
+    background: radial-gradient(ellipse 100% 80% at 0% 0%, rgba(7, 6, 13, 0.9), rgba(7, 6, 13, 0.5) 60%, transparent 85%);
+  }
+  .lz-hero .count {
+    margin-bottom: 1rem;
+  }
+  .lz-hero .lede {
+    margin-top: 1rem;
+    font-size: 1rem;
+  }
+  .lz-actions {
+    margin-top: 1.2rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .lz-actions .button {
+    padding: 0 0.9rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+  .readout {
+    position: absolute;
+    left: var(--pad);
+    bottom: 1.4rem;
+  }
+}
+@media (max-width: 520px) {
+  .lz-make ul,
+  .lz-steps ol {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lz-make li,
+  .lz-hero .lede,
+  .lz-actions,
+  .readout {
+    transition: none;
+  }
+}
