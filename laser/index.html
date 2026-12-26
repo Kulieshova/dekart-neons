@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dekart Laser | Laser cutting and engraving</title>
+    <meta name="description" content="Laser-cut and engraved gifts, decorations and business displays in wood and acrylic, made to order in our workshop in Wejherowo, Poland." />
+    <meta name="theme-color" content="#07060d" />
+    <link rel="alternate" hreflang="en" href="/laser/" vite-ignore />
+    <link rel="alternate" hreflang="pl" href="/pl/laser/" vite-ignore />
+    <link rel="alternate" hreflang="uk" href="/uk/laser/" vite-ignore />
+    <script>
+      document.documentElement.classList.add('js');
+      // As on the neon page: a Polish or Ukrainian browser goes to its own language, unless one was picked by hand.
+      try {
+        var code = localStorage.getItem('lang') || (navigator.language || '').slice(0, 2).toLowerCase();
+        if ((code === 'pl' || code === 'uk') && location.pathname === '/laser/' && !/[?&]lang=/.test(location.search)) {
+          location.replace('/' + code + '/laser/' + location.hash);
+        }
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Manrope:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="laser" data-page="laser">
+    <a class="skip" href="#contact" data-i18n="lzSkip">Skip to the request form</a>
+
+    <header class="bar">
+      <a class="brand" href="#top">Dekart Laser</a>
+      <nav class="bar-actions" aria-label="Main">
+        <div class="langs" role="group" aria-label="Language">
+          <a href="/laser/" hreflang="en" lang="en" aria-label="English" aria-current="true">EN</a>
+          <a href="/pl/laser/" hreflang="pl" lang="pl" aria-label="Polski">PL</a>
+          <a href="/uk/laser/" hreflang="uk" lang="uk" aria-label="Українська">UA</a>
+        </div>
+        <a class="bar-link" href="/" data-neon-link data-i18n="lzNeon">Neon signs</a>
+        <a class="button" href="#contact" data-i18n="lzCta">Ask for a quote</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="lz-hero">
+        <canvas id="cut" aria-hidden="true"></canvas>
+        <div class="lz-hero-text">
+          <p class="count" data-i18n="lzLabel">Laser cutting and engraving</p>
+          <h1><span class="line"><span data-i18n="lzHeroA">Cut</span></span> <span class="line"><span data-i18n="lzHeroB">by light.</span></span></h1>
+          <p class="lede" data-i18n="lzLede">Wood and acrylic, cut and engraved by laser in our workshop in Wejherowo. Gifts with a name or a logo, Christmas decorations, and displays for your business.</p>
+          <div class="lz-actions">
+            <a class="button button-solid" href="#contact" data-i18n="lzCta">Ask for a quote</a>
+            <a class="button" href="#work" data-i18n="lzSeeWork">See our work</a>
+          </div>
+          <p class="readout" id="readout" aria-hidden="true"><span class="readout-dot"></span><span data-what>Ready</span><span class="readout-xy">X <span data-x>0.0</span> · Y <span data-y>0.0</span> mm</span></p>
+        </div>
+      </section>
+
+      <div class="after">
+        <section class="lz-make" id="make">
+          <h2 data-i18n="lzMakeTitle">What we make</h2>
+          <ul>
+            <li>
+              <img src="/laser/engraved-lid.webp" alt="" width="1000" height="1010" loading="lazy" />
+              <h3 data-i18n="lzMake1">Company gifts</h3>
+              <p data-i18n="lzMake1Text">Your logo or slogan engraved on wooden stars, Christmas trees and gift boxes, for clients and the team. One recent order went to a property firm in Germany.</p>
+            </li>
+            <li>
+              <img src="/laser/family-tree.webp" alt="" width="1000" height="773" loading="lazy" />
+              <h3 data-i18n="lzMake2">Personal gifts</h3>
+              <p data-i18n="lzMake2Text">A name, a date or the whole family: baubles with an initial, family trees, a first Christmas to remember.</p>
+            </li>
+            <li>
+              <img src="/laser/snowflakes.webp" alt="" width="1000" height="586" loading="lazy" />
+              <h3 data-i18n="lzMake3">Decorations</h3>
+              <p data-i18n="lzMake3Text">Openwork angels, 3D snowflakes, reindeer, snowmen and trees, made in the size you need.</p>
+            </li>
+            <li>
+              <div class="lz-qr" aria-hidden="true"><div class="lz-qr-plate"><svg viewBox="-0.5 -0.5 22 22" class="lz-qr-code"><rect x="0" y="0" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1"/><rect x="2" y="2" width="3" height="3"/><rect x="14" y="0" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1"/><rect x="16" y="2" width="3" height="3"/><rect x="0" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1"/><rect x="2" y="16" width="3" height="3"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="10" y="0" width="1" height="1"/><rect x="11" y="0" width="1" height="1"/><rect x="12" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="13" y="8" width="1" height="1"/><rect x="15" y="8" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="17" y="8" width="1" height="1"/><rect x="19" y="8" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="12" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="19" y="9" width="1" height="1"/><rect x="20" y="9" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="15" y="10" width="1" height="1"/><rect x="17" y="10" width="1" height="1"/><rect x="18" y="10" width="1" height="1"/><rect x="19" y="10" width="1" height="1"/><rect x="0" y="11" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="14" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="17" y="11" width="1" height="1"/><rect x="18" y="11" width="1" height="1"/><rect x="19" y="11" width="1" height="1"/><rect x="20" y="11" width="1" height="1"/><rect x="0" y="12" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="17" y="14" width="1" height="1"/><rect x="20" y="14" width="1" height="1"/><rect x="8" y="15" width="1" height="1"/><rect x="13" y="15" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="19" y="16" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="15" y="17" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="20" y="17" width="1" height="1"/><rect x="9" y="18" width="1" height="1"/><rect x="10" y="18" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="8" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="13" y="19" width="1" height="1"/><rect x="15" y="19" width="1" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="18" y="19" width="1" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="11" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="17" y="20" width="1" height="1"/><rect x="18" y="20" width="1" height="1"/><rect x="20" y="20" width="1" height="1"/></svg><span>Google · Instagram · Wi-Fi</span></div></div>
+              <h3 data-i18n="lzMake4">For your business</h3>
+              <p data-i18n="lzMake4Text">QR-code stands for reviews, Instagram and Wi-Fi, acrylic displays, boards, magnetic vehicle signs, and full-colour UV printing. QR stands start at 35 zł on Allegro, and large series arrive on time.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="kit" id="materials">
+          <h2 data-i18n="lzMatTitle">Materials and finishes</h2>
+          <div class="kit-body">
+            <ul class="kit-list">
+              <li data-i18n="lzMat1">Birch plywood, sanded smooth, with the darker edge the laser leaves</li>
+              <li data-i18n="lzMat2">Acrylic, 3 mm: clear, black or white</li>
+              <li data-i18n="lzMat3">Mirror acrylic in gold or silver, for raised 3D details</li>
+              <li data-i18n="lzMat4">Dibond, 3 mm: brushed gold, brushed silver or anthracite</li>
+            </ul>
+            <dl class="kit-facts">
+              <div><dt data-i18n="lzFactEngrave">Engraving</dt><dd data-i18n="lzFactEngraveV">Frosted on clear acrylic, deep in wood</dd></div>
+              <div><dt data-i18n="lzFactPrint">UV print</dt><dd data-i18n="lzFactPrintV">Full colour, scratch-proof</dd></div>
+              <div><dt data-i18n="lzFactSize">Size</dt><dd data-i18n="lzFactSizeV">Made to your measurements</dd></div>
+              <div><dt data-i18n="lzFactRun">Orders</dt><dd data-i18n="lzFactRunV">One piece or a whole series</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="work" id="work">
+          <h2 data-i18n="workTitle">Recent work</h2>
+          <ul class="work-grid">
+            <li><img src="/laser/angels.webp" alt="Five openwork wooden angels of different sizes in front of a snowy window" width="1000" height="1333" loading="lazy" /><span class="tag" data-i18n="lzTagDecor">Decorations</span></li>
+            <li><img src="/laser/star-set.webp" alt="Wooden stars with engraved winter scenes and gold mirror acrylic" width="1000" height="991" loading="lazy" /><span class="tag" data-i18n="lzTagGift">Gift set</span></li>
+            <li><img src="/laser/initial-bauble.webp" alt="A round wooden bauble with a raised letter A and the name Anna engraved below" width="1000" height="1321" loading="lazy" /><span class="tag" data-i18n="lzTagName">With a name</span></li>
+            <li><img src="/laser/bauble-box.webp" alt="Six engraved wooden baubles in a wooden box" width="1000" height="667" loading="lazy" /><span class="tag" data-i18n="lzTagGift">Gift set</span></li>
+            <li><img src="/laser/boho-trees.webp" alt="Three openwork wooden Christmas trees on stands" width="1000" height="1240" loading="lazy" /><span class="tag" data-i18n="lzTagDecor">Decorations</span></li>
+            <li><img src="/laser/lettered-tree.webp" alt="A wooden Christmas tree ornament engraved with the words of Silent Night" width="1000" height="1241" loading="lazy" /><span class="tag" data-i18n="lzTagWords">Your words</span></li>
+            <li><img src="/laser/gift-box.webp" alt="A wooden gift box with windows, filled with sweets and tied with a red ribbon" width="1000" height="556" loading="lazy" /><span class="tag" data-i18n="lzTagBox">Gift box</span></li>
+            <li><img src="/laser/reindeer.webp" alt="A pale and a red wooden reindeer with cut-out snowflakes" width="956" height="992" loading="lazy" /><span class="tag" data-i18n="lzTagDecor">Decorations</span></li>
+            <li><img src="/laser/family-tree.webp" alt="A wooden ornament with a green Christmas tree carrying the names of a family" width="1000" height="773" loading="lazy" /><span class="tag" data-i18n="lzTagFamily">For the family</span></li>
+            <li><img src="/laser/name-bauble.webp" alt="A white wooden bauble with a raised letter L, the name Lisa and a burlap bow" width="1000" height="1321" loading="lazy" /><span class="tag" data-i18n="lzTagName">With a name</span></li>
+            <li><img src="/laser/acrylic-bauble.webp" alt="A clear acrylic bauble with an engraved winter village and gold mirror details" width="1000" height="828" loading="lazy" /><span class="tag" data-i18n="lzTagAcrylic">Acrylic and gold</span></li>
+            <li><img src="/laser/snowmen.webp" alt="Standing wooden snowmen, each engraved with a different pattern" width="1000" height="1291" loading="lazy" /><span class="tag" data-i18n="lzTagDecor">Decorations</span></li>
+            <li><img src="/laser/engraved-lid.webp" alt="A plywood lid engraved with Merry Christmas and a row of little houses" width="1000" height="1010" loading="lazy" /><span class="tag" data-i18n="lzTagEngraved">Engraved</span></li>
+            <li><img src="/laser/angel.webp" alt="A gold openwork angel standing among green leaves" width="1000" height="1216" loading="lazy" /><span class="tag" data-i18n="lzTagDecor">Decorations</span></li>
+            <li><img src="/laser/snowflakes.webp" alt="Folding 3D wooden snowflakes in natural and white" width="1000" height="586" loading="lazy" /><span class="tag" data-i18n="lzTagDecor">Decorations</span></li>
+          </ul>
+          <p class="work-more" id="work-more"><span data-i18n="workMore">More of our work, and videos from the workshop:</span></p>
+        </section>
+
+        <section class="lz-steps" id="how">
+          <h2 data-i18n="lzHowTitle">From your idea to your door</h2>
+          <ol>
+            <li><span class="num" aria-hidden="true">1</span><h3 data-i18n="lzStep1">Send us your idea</h3><p data-i18n="lzStep1Text">A name, a logo or a sketch. Logos work best as PDF, SVG or AI, or a sharp PNG.</p></li>
+            <li><span class="num" aria-hidden="true">2</span><h3 data-i18n="lzStep2">See it first</h3><p data-i18n="lzStep2Text">We send you a visualisation to approve before anything is cut.</p></li>
+            <li><span class="num" aria-hidden="true">3</span><h3 data-i18n="lzStep3">We cut and engrave</h3><p data-i18n="lzStep3Text">Made by hand in our workshop in Wejherowo, one piece or a whole series.</p></li>
+            <li><span class="num" aria-hidden="true">4</span><h3 data-i18n="lzStep4">It travels to you</h3><p data-i18n="lzStep4Text">Packed with care for the journey, across Poland and abroad.</p></li>
+          </ol>
+        </section>
+
+        <section class="contact" id="contact">
+          <div class="contact-intro">
+            <p class="count" data-i18n="contactLabel">Contact</p>
+            <h2 data-i18n="lzContactTitle">Something to cut or engrave?</h2>
+            <p data-i18n="lzContactText">Tell us what you have in mind and how many you need. We reply with a visualisation and a price.</p>
+            <p class="contact-direct" id="contact-direct"></p>
+          </div>
+          <form class="intake" id="contact-form" novalidate>
+            <div class="pair">
+              <label class="field">
+                <span data-i18n="fieldName">Your name</span>
+                <input name="name" type="text" autocomplete="name" required />
+              </label>
+              <label class="field">
+                <span data-i18n="fieldEmail">Email</span>
+                <input name="email" type="email" autocomplete="email" inputmode="email" required />
+              </label>
+            </div>
+            <label class="field">
+              <span data-i18n="fieldPhone">Phone, if you prefer a call</span>
+              <input name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+            </label>
+            <fieldset class="field">
+              <legend data-i18n="contactAbout">What is it for?</legend>
+              <div class="choices">
+                <label><input type="radio" name="about" value="Company gifts" checked /><span data-i18n="lzMake1">Company gifts</span></label>
+                <label><input type="radio" name="about" value="A personal gift" /><span data-i18n="lzAboutGift">A personal gift</span></label>
+                <label><input type="radio" name="about" value="Decorations" /><span data-i18n="lzMake3">Decorations</span></label>
+                <label><input type="radio" name="about" value="For my business" /><span data-i18n="lzAboutBusiness">For my business</span></label>
+              </div>
+            </fieldset>
+            <label class="field">
+              <span data-i18n="lzIdea">What should we make?</span>
+              <textarea name="message" rows="4"></textarea>
+            </label>
+            <label class="field">
+              <span data-i18n="lzWhen">How many, and when you need them</span>
+              <input name="when" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span data-i18n="fieldFile">A logo or sketch, if you have one</span>
+              <input name="file" type="file" accept="image/*,.pdf,.svg,.ai,.eps,.dxf" />
+            </label>
+            <p class="status" id="contact-status" role="status"></p>
+            <button class="button button-solid" type="submit" data-i18n="contactSend">Send message</button>
+            <div class="sent" id="contact-sent" hidden>
+              <h3 tabindex="-1"></h3>
+              <p></p>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <p class="foot-mark" aria-hidden="true">Dekart Laser</p>
+      <div class="foot-row">
+        <div>
+          <h2 data-i18n="lzFootTitle">Ready to cut</h2>
+          <a class="button button-solid" href="#contact" data-i18n="lzCta">Ask for a quote</a>
+        </div>
+        <ul class="foot-contact" id="foot-contact"></ul>
+        <a class="lz-neon" href="/" data-neon-link>
+          <span data-i18n="lzNeonMore">We also make custom neon signs</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <p class="foot-legal">© 2026 Dek-Art</p>
+    </footer>
+
+    <script type="module" src="/src/laser.js"></script>
+  </body>
+</html>
