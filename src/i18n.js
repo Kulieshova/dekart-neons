@@ -224,6 +224,52 @@ const PL = {
   lzWhen: 'Ile sztuk i na kiedy',
   lzFootTitle: 'Gotowi do cięcia',
   lzNeonMore: 'Robimy też neony na zamówienie',
+
+  // Privacy: the note under each form, and the privacy page.
+  privacyNote: 'Twoje dane wykorzystamy wyłącznie, aby odpowiedzieć na zapytanie.',
+  privacyLink: 'Polityka prywatności',
+  pvBack: 'Wróć na stronę',
+  pvLabel: 'Prywatność',
+  pvTitle: 'Polityka prywatności',
+  pvIntro: 'Jak DEK-ART przetwarza dane osobowe, które przekazujesz przez tę stronę, zgodnie z ogólnym rozporządzeniem o ochronie danych (RODO). Dotyczy stron o neonach oraz o cięciu i grawerowaniu laserowym.',
+  pvUpdated: 'Ostatnia aktualizacja: 29 grudnia 2026',
+  pvWhoT: 'Kto odpowiada za Twoje dane',
+  pvWho: 'Administratorem Twoich danych osobowych jest Oleksii Kulieshov, prowadzący działalność gospodarczą pod firmą DEK-ART Oleksii Kulieshov, ul. Ogrodnicza 19a, 84-252 Orle, NIP 588-24-88-241, REGON 523342394.',
+  pvContact: 'We wszystkich sprawach dotyczących danych napisz na slavdekart@gmail.com lub zadzwoń pod numer +48 692 841 085.',
+  pvWhatT: 'Jakie dane zbieramy, w jakim celu i na jakiej podstawie',
+  pvAskT: 'Gdy prosisz o wycenę lub wysyłasz wiadomość',
+  pvAsk: 'Otrzymujemy Twoje imię i nazwisko, adres e-mail, numer telefonu, jeśli go podasz, treść wiadomości, projekt przygotowany w projektancie oraz załączone pliki. Wykorzystujemy je, aby odpowiedzieć, przygotować projekt i wycenę, a jeśli złożysz zamówienie, aby wykonać i dostarczyć neon lub produkt.',
+  pvAskBasis: 'Podstawa prawna: działania podejmowane na Twoje żądanie przed zawarciem umowy oraz wykonanie umowy (art. 6 ust. 1 lit. b RODO). W przypadku pytań, które nie prowadzą do zamówienia: nasz prawnie uzasadniony interes, jakim jest udzielenie odpowiedzi (art. 6 ust. 1 lit. f RODO).',
+  pvAskHow: 'Formularze na tej stronie niczego nie wysyłają na serwer. Otwierają Twoją aplikację pocztową z wpisanym zapytaniem, a my otrzymujemy je jako zwykły e-mail, gdy klikniesz „Wyślij”.',
+  pvOrderT: 'Gdy składasz zamówienie',
+  pvOrder: 'Przechowujemy dane potrzebne do faktury oraz do ewidencji podatkowej i rachunkowej. Podstawa prawna: obowiązki wynikające z polskiego prawa podatkowego i rachunkowego (art. 6 ust. 1 lit. c RODO).',
+  pvClaimT: 'W razie sporu',
+  pvClaim: 'Możemy wykorzystać korespondencję i dane zamówienia do ustalenia, dochodzenia lub obrony roszczeń. Podstawa prawna: nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).',
+  pvVisitT: 'Gdy odwiedzasz stronę',
+  pvVisit: 'Serwery naszego dostawcy hostingu przetwarzają Twój adres IP, rodzaj przeglądarki i czas każdego zapytania, aby wyświetlić stronę i chronić ją przed nadużyciami. Podstawa prawna: nasz prawnie uzasadniony interes w działającej i bezpiecznej stronie (art. 6 ust. 1 lit. f RODO).',
+  pvCookiesT: 'Pliki cookie i pamięć przeglądarki',
+  pvCookies: 'Ta strona nie używa plików cookie, narzędzi analitycznych ani narzędzi reklamowych czy śledzących. Zapisuje w pamięci lokalnej przeglądarki jedno ustawienie: wybrany język, aby następnym razem strona otworzyła się w nim. Nie opuszcza ono Twojego urządzenia i możesz je usunąć w ustawieniach przeglądarki. Czcionki są wczytywane z tej strony, więc jej otwarcie niczego nie wysyła do Google.',
+  pvWhomT: 'Komu przekazujemy dane',
+  pvWhom1: 'Vercel Inc. (USA), która hostuje tę stronę.',
+  pvWhom2: 'Google (Google Ireland Limited i Google LLC), która dostarcza naszą pocztę e-mail, więc Twoje wiadomości do nas są przechowywane przez Google.',
+  pvWhom3: 'Gdy jest to potrzebne do realizacji zamówienia: nasze biuro rachunkowe oraz firma kurierska lub operator pocztowy, który je dostarcza.',
+  pvWhom4: 'Organy publiczne, gdy wymaga tego prawo.',
+  pvTransfer: 'Vercel i Google mogą przetwarzać dane w Stanach Zjednoczonych. Takie przekazanie opiera się na Ramach ochrony danych UE–USA (Data Privacy Framework), w których obie firmy uczestniczą, oraz na standardowych klauzulach umownych Komisji Europejskiej. Nigdy nie sprzedajemy Twoich danych.',
+  pvLinks: 'Strona zawiera linki do Allegro, Instagrama, TikToka, Facebooka i LinkedIna. Po przejściu pod link Twoje dane przetwarza dany serwis zgodnie z własną polityką prywatności. Jeśli kupujesz przez Allegro, Twoje dane jako administrator przetwarza także Allegro.pl sp. z o.o.',
+  pvKeepT: 'Jak długo przechowujemy dane',
+  pvKeep1: 'Wiadomości i zapytania, które nie prowadzą do zamówienia: do 12 miesięcy od naszego ostatniego kontaktu.',
+  pvKeep2: 'Zamówienia i faktury: 5 lat od końca roku, w którym upłynął termin płatności podatku, zgodnie z polskim prawem podatkowym.',
+  pvKeep3: 'Dane potrzebne do roszczeń: do ich przedawnienia.',
+  pvKeep4: 'Zapisy serwera o odwiedzinach: przez krótki okres ustalony przez dostawcę hostingu.',
+  pvRightsT: 'Twoje prawa',
+  pvRights: 'Możesz zażądać dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania oraz przeniesienia danych. W każdej chwili możesz wnieść sprzeciw wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie. Napisz na slavdekart@gmail.com, a odpowiemy w ciągu miesiąca.',
+  pvComplain: 'Masz też prawo wnieść skargę do organu nadzorczego: Prezesa Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl.',
+  pvMustT: 'Czy musisz podać dane?',
+  pvMust: 'Nie, ale bez imienia oraz adresu e-mail lub numeru telefonu nie możemy odpowiedzieć. Przy zamówieniu dane potrzebne do faktury są wymagane przez prawo.',
+  pvAutoT: 'Zautomatyzowane decyzje',
+  pvAuto: 'Nie podejmujemy wobec Ciebie decyzji wyłącznie w sposób zautomatyzowany i nie profilujemy Cię.',
+  pvChangeT: 'Zmiany polityki',
+  pvChange: 'Jeśli sposób przetwarzania danych się zmieni, zaktualizujemy tę stronę i datę na górze.',
 };
 
 /** Ukrainian, same keys. */
@@ -447,6 +493,52 @@ const UK = {
   lzWhen: 'Скільки штук і на коли',
   lzFootTitle: 'Готові різати',
   lzNeonMore: 'Ми також робимо неонові вивіски',
+
+  // Privacy: the note under each form, and the privacy page.
+  privacyNote: 'Ваші дані ми використаємо лише для відповіді на запит.',
+  privacyLink: 'Політика конфіденційності',
+  pvBack: 'Повернутися на сайт',
+  pvLabel: 'Конфіденційність',
+  pvTitle: 'Політика конфіденційності',
+  pvIntro: 'Як DEK-ART обробляє персональні дані, які ви передаєте через цей сайт, відповідно до Загального регламенту ЄС про захист даних (GDPR). Стосується сторінок про неон і про лазерну різку та гравіювання.',
+  pvUpdated: 'Оновлено: 29 грудня 2026 року',
+  pvWhoT: 'Хто відповідає за ваші дані',
+  pvWho: 'Контролером ваших персональних даних є Олексій Кулєшов (Oleksii Kulieshov), який веде підприємницьку діяльність під назвою DEK-ART Oleksii Kulieshov, ul. Ogrodnicza 19a, 84-252 Orle, Польща, NIP 588-24-88-241, REGON 523342394.',
+  pvContact: 'З усіх питань щодо ваших даних пишіть на slavdekart@gmail.com або телефонуйте: +48 692 841 085.',
+  pvWhatT: 'Які дані ми збираємо, навіщо і на якій підставі',
+  pvAskT: 'Коли ви просите розрахувати ціну або надсилаєте повідомлення',
+  pvAsk: 'Ми отримуємо ваше ім’я, адресу електронної пошти, номер телефону, якщо ви його вкажете, текст повідомлення, дизайн із конструктора та вкладені файли. Ми використовуємо їх, щоб відповісти, підготувати проєкт і ціну, а якщо ви замовите, щоб виготовити й доставити неон чи виріб.',
+  pvAskBasis: 'Правова підстава: дії на ваш запит до укладення договору та виконання договору (ст. 6(1)(b) GDPR). Для запитань, які не ведуть до замовлення: наш законний інтерес відповісти вам (ст. 6(1)(f) GDPR).',
+  pvAskHow: 'Форми на цьому сайті нічого не надсилають на сервер. Вони відкривають ваш поштовий застосунок із заповненим запитом, і ми отримуємо його як звичайний лист, коли ви натиснете «Надіслати».',
+  pvOrderT: 'Коли ви замовляєте',
+  pvOrder: 'Ми зберігаємо дані, потрібні для рахунку-фактури та податкового й бухгалтерського обліку. Правова підстава: наші обов’язки за польським податковим і бухгалтерським законодавством (ст. 6(1)(c) GDPR).',
+  pvClaimT: 'Якщо виникне спір',
+  pvClaim: 'Ми можемо використати листування та дані замовлення, щоб встановити, пред’явити або захистити правові вимоги. Правова підстава: наш законний інтерес (ст. 6(1)(f) GDPR).',
+  pvVisitT: 'Коли ви відвідуєте сайт',
+  pvVisit: 'Сервери нашого хостинг-провайдера обробляють вашу IP-адресу, тип браузера і час кожного запиту, щоб показати сторінку і захистити її від зловживань. Правова підстава: наш законний інтерес у справному і безпечному сайті (ст. 6(1)(f) GDPR).',
+  pvCookiesT: 'Файли cookie і пам’ять браузера',
+  pvCookies: 'Цей сайт не використовує файлів cookie, аналітики, рекламних чи стежувальних інструментів. Він зберігає в локальній пам’яті браузера одне налаштування: обрану мову, щоб наступного разу сайт відкрився нею. Воно не залишає вашого пристрою, і ви можете видалити його в налаштуваннях браузера. Шрифти завантажуються з цього сайту, тож відкриття сторінки нічого не надсилає Google.',
+  pvWhomT: 'Хто отримує ваші дані',
+  pvWhom1: 'Vercel Inc. (США), яка розміщує цей сайт.',
+  pvWhom2: 'Google (Google Ireland Limited і Google LLC), яка надає нашу пошту, тож ваші листи до нас зберігає Google.',
+  pvWhom3: 'Коли це потрібно для замовлення: наш бухгалтер і кур’єрська служба чи поштовий оператор, що його доставляє.',
+  pvWhom4: 'Державні органи, коли цього вимагає закон.',
+  pvTransfer: 'Vercel і Google можуть обробляти дані у Сполучених Штатах. Така передача ґрунтується на Рамковій програмі захисту даних ЄС–США (Data Privacy Framework), в якій обидві компанії сертифіковані, і на стандартних договірних положеннях Європейської комісії. Ми ніколи не продаємо ваші дані.',
+  pvLinks: 'Сайт містить посилання на Allegro, Instagram, TikTok, Facebook і LinkedIn. Коли ви переходите за посиланням, ваші дані обробляє відповідний сервіс за власною політикою конфіденційності. Якщо ви купуєте через Allegro, ваші дані як контролер обробляє також Allegro.pl sp. z o.o.',
+  pvKeepT: 'Як довго ми зберігаємо дані',
+  pvKeep1: 'Повідомлення і запити, які не ведуть до замовлення: до 12 місяців після нашого останнього контакту.',
+  pvKeep2: 'Замовлення і рахунки-фактури: 5 років від кінця року, в якому сплив строк сплати податку, як вимагає польське податкове законодавство.',
+  pvKeep3: 'Дані, потрібні для правових вимог: до спливу строку їх давності.',
+  pvKeep4: 'Записи сервера про відвідування: протягом короткого строку, встановленого хостинг-провайдером.',
+  pvRightsT: 'Ваші права',
+  pvRights: 'Ви можете попросити копію своїх даних, їх виправлення, видалення, обмеження обробки або передачу у форматі, який можна взяти з собою. Ви можете будь-коли заперечити проти обробки на підставі нашого законного інтересу. Напишіть на slavdekart@gmail.com, і ми відповімо протягом місяця.',
+  pvComplain: 'Ви також маєте право подати скаргу до наглядового органу: Голови Управління захисту персональних даних (Prezes Urzędu Ochrony Danych Osobowych), ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl.',
+  pvMustT: 'Чи обов’язково надавати дані?',
+  pvMust: 'Ні, але без імені та адреси пошти чи номера телефону ми не зможемо відповісти. Для замовлення дані для рахунку-фактури вимагає закон.',
+  pvAutoT: 'Автоматизовані рішення',
+  pvAuto: 'Ми не ухвалюємо щодо вас рішень лише автоматизованим способом і не здійснюємо профілювання.',
+  pvChangeT: 'Зміни політики',
+  pvChange: 'Якщо спосіб обробки даних зміниться, ми оновимо цю сторінку і дату вгорі.',
 };
 
 /** Element text by language. English lives in index.html itself. */
@@ -467,6 +559,8 @@ export const PAGE = {
     words: 'Your words',
     laserTitle: 'Dekart Laser | Laser cutting and engraving',
     laserDescription: 'Laser-cut and engraved gifts, decorations and business displays in wood and acrylic, made to order in our workshop in Wejherowo, Poland.',
+    privacyTitle: 'Privacy notice | Dekart Neons',
+    privacyDescription: 'How DEK-ART handles the personal data you share through this website, under the EU General Data Protection Regulation.',
   },
   pl: {
     title: 'Dekart Neons | Neony na zamówienie',
@@ -474,6 +568,8 @@ export const PAGE = {
     words: 'Twój napis',
     laserTitle: 'Dekart Laser | Cięcie i grawerowanie laserowe',
     laserDescription: 'Cięte i grawerowane laserowo prezenty, dekoracje i ekspozytory z drewna i akrylu, na zamówienie, z naszej pracowni w Wejherowie.',
+    privacyTitle: 'Polityka prywatności | Dekart Neons',
+    privacyDescription: 'Jak DEK-ART przetwarza dane osobowe przekazane przez tę stronę, zgodnie z RODO.',
   },
   uk: {
     title: 'Dekart Neons | Неон на замовлення',
@@ -481,6 +577,8 @@ export const PAGE = {
     words: 'Ваш напис',
     laserTitle: 'Dekart Laser | Лазерна різка і гравіювання',
     laserDescription: 'Подарунки, декор і рекламні стійки з дерева та акрилу, вирізані й вигравірувані лазером на замовлення в нашій майстерні у Вейгерові.',
+    privacyTitle: 'Політика конфіденційності | Dekart Neons',
+    privacyDescription: 'Як DEK-ART обробляє персональні дані, які ви передаєте через цей сайт, відповідно до GDPR (RODO).',
   },
 };
 
@@ -644,10 +742,16 @@ export function applyLanguage() {
   }
   if (lang === 'en') return;
   const page = PAGE[lang];
-  const laser = document.body.dataset.page === 'laser';
+  // Each page has its own title: the neon page's `title`, or `laserTitle`, `privacyTitle` for the others.
+  const kind = document.body.dataset.page;
   document.documentElement.lang = lang;
-  document.title = laser ? page.laserTitle : page.title;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', laser ? page.laserDescription : page.description);
+  document.title = page[kind ? `${kind}Title` : 'title'];
+  document.querySelector('meta[name="description"]')?.setAttribute('content', page[kind ? `${kind}Description` : 'description']);
+  // Links within the site lead to the same page in this language.
+  for (const a of document.querySelectorAll('a[data-local]')) {
+    const href = a.getAttribute('href');
+    if (!href.startsWith(`/${lang}/`)) a.setAttribute('href', `/${lang}${href}`);
+  }
   for (const el of document.querySelectorAll('[data-i18n]')) {
     const text = TEXT[lang][el.dataset.i18n];
     if (text) el.textContent = text;
@@ -667,9 +771,11 @@ export function translateHtml(html, code) {
   }
   const page = PAGE[code];
   const en = PAGE.en;
-  // Either page's head: the neon page's title and description, or the laser page's.
-  const [title, description] = out.includes(`<title>${escapeHtml(en.laserTitle)}</title>`) ? ['laserTitle', 'laserDescription'] : ['title', 'description'];
+  // Whichever page this is: the neon page's title and description, or the laser or privacy page's.
+  const kind = ['laser', 'privacy'].find((k) => out.includes(`<title>${escapeHtml(en[`${k}Title`])}</title>`));
+  const [title, description] = kind ? [`${kind}Title`, `${kind}Description`] : ['title', 'description'];
   return out
+    .replace(/(<a[^<>]*?href=")\/([^"]*)("[^<>]*\bdata-local\b)/g, `$1/${code}/$2$3`)
     .replace('<html lang="en">', `<html lang="${code}">`)
     .replace(`<title>${escapeHtml(en[title])}</title>`, `<title>${escapeHtml(page[title])}</title>`)
     .replace(`content="${en[description]}"`, `content="${page[description]}"`)

@@ -3,8 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { TEXT, translateHtml } from './src/i18n.js';
 
-// The site's pages: the neon showroom at / and the laser workshop at /laser/.
-const PAGES = ['index.html', 'laser/index.html'];
+// The site's pages: the neon showroom at /, the laser workshop at /laser/, and the privacy notice at /privacy/.
+const PAGES = ['index.html', 'laser/index.html', 'privacy/index.html'];
 
 // After the build, write each page again in each other language (/pl/, /pl/laser/, /uk/, …), so search
 // engines and visitors get it straight from the server instead of waiting for the script to swap it in.
@@ -31,18 +31,19 @@ const translatedPages = () => {
   };
 };
 
-// While developing, /pl/laser/ and /uk/laser/ open the laser page, which then translates itself.
-const laserInEveryLanguage = () => ({
-  name: 'laser-in-every-language',
+// While developing, /pl/laser/, /uk/privacy/ and the like open the English page, which then translates itself.
+const pagesInEveryLanguage = () => ({
+  name: 'pages-in-every-language',
   configureServer(server) {
     server.middlewares.use((req, _res, next) => {
-      if (/^\/(pl|uk)\/laser\/?(\?|#|$)/.test(req.url)) req.url = req.url.replace(/^\/(pl|uk)\/laser\/?/, '/laser/');
+      const page = req.url.match(/^\/(pl|uk)\/(laser|privacy)\/?(?=\?|#|$)/);
+      if (page) req.url = req.url.replace(page[0], `/${page[2]}/`);
       next();
     });
   },
 });
 
 export default defineConfig({
-  plugins: [translatedPages(), laserInEveryLanguage()],
+  plugins: [translatedPages(), pagesInEveryLanguage()],
   build: { rollupOptions: { input: Object.fromEntries(PAGES.map((page) => [page.replace(/\/?index\.html$/, '') || 'main', resolve(import.meta.dirname, page)])) } },
 });

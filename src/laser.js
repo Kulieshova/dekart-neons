@@ -7,14 +7,12 @@ import gsap from 'gsap';
 import Lenis from 'lenis';
 import { layoutText } from './sign.js';
 import allure from './fonts/allure.json';
-import { lang, t, applyLanguage, LANGS, validate, complain, deliver, fillContact } from './i18n.js';
+import { t, applyLanguage, validate, complain, deliver, fillContact } from './i18n.js';
 import './style.css';
 
 applyLanguage();
 fillContact();
 
-// The neon page in the same language.
-for (const link of document.querySelectorAll('[data-neon-link]')) link.href = LANGS[lang].path;
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -1,10 +1,22 @@
+/* Fonts are served from the site itself, so opening a page sends nothing to Google (see the privacy notice). */
+@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+@import '@fontsource/hanken-grotesk/400.css';
+@import '@fontsource/hanken-grotesk/500.css';
+@import '@fontsource/hanken-grotesk/600.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/playfair-display/400-italic.css';
+@import '@fontsource/playfair-display/500-italic.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
 :root {
   --night: #07060d;
   --chalk: #f4efe9;
   --dim: rgba(244, 239, 233, 0.66);
   --line: rgba(244, 239, 233, 0.18);
   --pink: #ff2a8a;
-  --display: 'Bodoni Moda', 'Didot', 'Bodoni 72', serif;
+  --display: 'Bodoni Moda Variable', 'Bodoni Moda', 'Didot', 'Bodoni 72', serif;
   --text: 'Hanken Grotesk', system-ui, sans-serif;
   --error: #ff8a7a;
   --pad: clamp(1.25rem, 4vw, 3.5rem);
@@ -12,7 +24,7 @@
 
 /* Bodoni Moda and Hanken Grotesk have no Cyrillic, so Ukrainian gets a matching pair that does. */
 html:lang(uk) {
-  --display: 'Playfair Display', 'Bodoni Moda', 'Didot', serif;
+  --display: 'Playfair Display', 'Bodoni Moda Variable', 'Didot', serif;
   --text: 'Manrope', 'Hanken Grotesk', system-ui, sans-serif;
 }
 
@@ -1947,4 +1959,73 @@ html:not(.js) .panel::before {
   .readout {
     transition: none;
   }
+}
+
+/* ---------- Privacy: the note under each form, and the notice itself ---------- */
+
+.form-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+.form-note a,
+.foot-legal a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.form-note a:hover,
+.foot-legal a:hover {
+  color: var(--chalk);
+}
+/* A long read: one calm column, the house headings at a reading size. */
+.legal {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 8rem var(--pad) clamp(4rem, 10vh, 7rem);
+}
+.legal .count {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.4rem;
+  font: 500 0.72rem var(--text);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.legal h1 {
+  font-size: clamp(3rem, 7vw, 5.4rem);
+}
+.legal h2 {
+  margin: 3rem 0 0.9rem;
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  line-height: 1.1;
+}
+.legal h3 {
+  margin: 1.6rem 0 0.4rem;
+  font: 600 1rem var(--text);
+}
+.legal p,
+.legal li {
+  color: var(--dim);
+}
+.legal p {
+  margin: 0.7rem 0 0;
+}
+.legal ul {
+  margin: 0.7rem 0 0;
+  padding-left: 1.2rem;
+}
+.legal li + li {
+  margin-top: 0.45rem;
+}
+.legal .legal-lede {
+  margin-top: 1.6rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+}
+.legal-date {
+  font-size: 0.85rem;
+}
+.legal-foot .foot-row {
+  margin-top: 0;
 }
