@@ -19,12 +19,6 @@
         }
       } catch (e) {}
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Manrope:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body class="laser" data-page="laser">
     <a class="skip" href="#contact" data-i18n="lzSkip">Skip to the request form</a>
@@ -37,7 +31,7 @@
           <a href="/pl/laser/" hreflang="pl" lang="pl" aria-label="Polski">PL</a>
           <a href="/uk/laser/" hreflang="uk" lang="uk" aria-label="Українська">UA</a>
         </div>
-        <a class="bar-link" href="/" data-neon-link data-i18n="lzNeon">Neon signs</a>
+        <a class="bar-link" href="/" data-local data-i18n="lzNeon">Neon signs</a>
         <a class="button" href="#contact" data-i18n="lzCta">Ask for a quote</a>
       </nav>
     </header>
@@ -177,6 +171,7 @@
               <span data-i18n="fieldFile">A logo or sketch, if you have one</span>
               <input name="file" type="file" accept="image/*,.pdf,.svg,.ai,.eps,.dxf" />
             </label>
+            <p class="form-note"><span data-i18n="privacyNote">We use your details only to answer your request.</span> <a href="/privacy/" data-local data-i18n="privacyLink">Privacy notice</a></p>
             <p class="status" id="contact-status" role="status"></p>
             <button class="button button-solid" type="submit" data-i18n="contactSend">Send message</button>
             <div class="sent" id="contact-sent" hidden>
@@ -196,12 +191,12 @@
           <a class="button button-solid" href="#contact" data-i18n="lzCta">Ask for a quote</a>
         </div>
         <ul class="foot-contact" id="foot-contact"></ul>
-        <a class="lz-neon" href="/" data-neon-link>
+        <a class="lz-neon" href="/" data-local>
           <span data-i18n="lzNeonMore">We also make custom neon signs</span>
           <span aria-hidden="true">→</span>
         </a>
       </div>
-      <p class="foot-legal">© 2026 Dek-Art</p>
+      <p class="foot-legal">© 2026 Dek-Art · <a href="/privacy/" data-local data-i18n="privacyLink">Privacy notice</a></p>
     </footer>
 
     <script type="module" src="/src/laser.js"></script>
